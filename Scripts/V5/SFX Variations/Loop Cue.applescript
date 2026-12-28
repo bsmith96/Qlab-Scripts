@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "1.2.1"
+property SCRIPT_VERSION : "1.2.2"
 property SCRIPT_DESCRIPTION : "Repeats a target cue indefinitely or for a configured number of plays."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+"
 
 -- Previous macOS annotation: "10.14.6+"
 -- Previous QLab annotation: "4.7+"
@@ -30,29 +30,7 @@ set QS_CONTEXT to modeUtils's beginExecution(5, true, false)
 if QS_CONTEXT is missing value then return
 set QS_WORKSPACE to item 3 of QS_CONTEXT
 
-try
-	set TARGET_CUE_NUMBER to TARGET_CUE_NUMBER
-on error
-	set TARGET_CUE_NUMBER to "AMB006"
-end try
-
-try
-	set AUTO_START to AUTO_START
-on error
-	set AUTO_START to true
-end try
-
-try
-	set PLAY_COUNT to PLAY_COUNT
-on error
-	set PLAY_COUNT to 1 -- 0 = infinite loop
-end try
-
-try
-	set FORCE_INFINITE_LOOP to FORCE_INFINITE_LOOP
-on error
-	set FORCE_INFINITE_LOOP to false
-end try
+QS_LIBRARY's initLoopConfig()
 
 --------------------------------------------------------------------------------
 -- ▶️ Run
@@ -99,7 +77,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.11.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -109,6 +87,6 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.11.0")) then error "Utilities 1.11.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities

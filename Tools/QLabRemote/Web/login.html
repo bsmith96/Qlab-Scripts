@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1">
+<title>QLab Remote · Access</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10161e;color:#eaf2fa;font:16px system-ui;min-height:100vh;min-height:var(--visibleHeight,100dvh);display:flex;flex-direction:column;padding:12px;overflow-anchor:none}
+form{margin:auto;flex:none;width:min(100%,390px);background:#182433;border:1px solid #344657;border-radius:18px;padding:28px}
+small{color:#80dcca;letter-spacing:.12em}h1{margin:10px 0;font-size:26px}
+input,button{font:inherit;border:1px solid #45586b;border-radius:8px;color:inherit;background:#10161e;width:100%;padding:12px;margin:8px 0}
+button{background:#80dcca;color:#10161e;font-weight:700;cursor:pointer}p{color:#bacadb}#error{color:#ffaf95;margin:12px 0 0}#error:empty{margin:0}a{color:#80dcca}
+</style>
+<form hidden><small>QLAB REMOTE</small><h1></h1><p id=hint></p><label hidden>Password<input type=password maxlength=512 autocomplete=current-password></label>
+<button disabled>Sign in</button><div id=openRoles></div><p role=alert id=error></p></form>
+<script>
+const form=document.querySelector('form'),input=form.querySelector('input'),btn=form.querySelector('button')
+function centerLogin(){
+ const view=window.visualViewport
+ if(view && view.scale===1)document.body.style.setProperty('--visibleHeight',view.height+'px')
+}
+window.visualViewport?.addEventListener('resize',centerLogin)
+centerLogin()
+const [,profile,tab]=location.pathname.split('/'),guest=profile==='guest',page=tab||'show'
+const link=location.hash.slice(1)
+const linked=link && tab && (profile==='monitor'||profile==='control')
+const direct=profile==='monitor'||profile==='control'
+const initialRole=guest?'guest':direct?profile:'auto'
+const scoped=!!(tab&&!link&&sessionStorage.getItem('remoteScope')===profile+'/'+page)
+const cacheKey=role=>'remote.profile.'+role+(linked?'.'+page:'')
+if(link)history.replaceState(null,'',location.pathname)
+document.querySelector('h1').textContent=guest?'Shared page':'Sign in'
+document.querySelector('#hint').textContent=guest?'Access limited to this page':'Enter your Control or Monitor password.'
+if(direct||guest){
+ if(!guest)document.querySelector('#hint').textContent='Enter the password for '+(profile==='monitor'?'Monitor':'Control')+'.'
+}
+async function enter(submit,role=initialRole){
+ btn.disabled=true
+ try{
+ const data={role,page,link:linked||guest?link:''}
+ if(!submit && (direct||guest)){
+  data.scoped=scoped
+  data.resume=sessionStorage.getItem(scoped?'remoteSession':cacheKey(role))
+ }
+ if(submit)data.password=input.value
+ const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json','X-Remote':'login'},body:JSON.stringify(data)})
+ const v=await r.json()
+ if(v.token){
+  const limited=linked||guest||(scoped&&data.resume===v.token)
+  if(!limited)sessionStorage.setItem(cacheKey(v.role),v.token)
+  sessionStorage.setItem('remoteRole',v.role)
+  if(limited)sessionStorage.setItem('remoteScope',v.role+'/'+v.page)
+  else sessionStorage.removeItem('remoteScope')
+  sessionStorage.setItem('remoteSession',v.token)
+  sessionStorage.setItem('remotePages',JSON.stringify(v.pages))
+  sessionStorage.removeItem('openKey')
+  location.replace('/'+v.page);return
+ }
+ const noPasswords=v.openRoles?.length===2
+ if(noPasswords){
+  document.querySelector('#hint').textContent='Choose a profile.'
+  input.parentNode.hidden=true
+  btn.hidden=true
+ }
+ if(!submit && role==='auto')document.querySelector('#openRoles').replaceChildren()
+ for(const mode of v.openRoles||[]){
+  const b=document.createElement('button')
+  b.type='button';b.textContent=(mode==='control'?'Control':'Monitor')+(noPasswords?'':' without password')
+  b.onclick=()=>enter(false,mode)
+  document.querySelector('#openRoles').append(b)
+ }
+ if(v.error && !submit && !document.querySelector('#openRoles').childElementCount){
+  btn.hidden=true
+  const back=document.createElement('a')
+  back.href='/login'
+  back.textContent='Back to login'
+  document.querySelector('#openRoles').append(back)
+ }
+ if(v.required && !noPasswords)input.parentNode.hidden=false
+ document.querySelector('#error').textContent=v.error||''
+ form.hidden=false
+ if(v.required && !noPasswords)input.focus({preventScroll:true})
+ }catch{form.hidden=false;document.querySelector('#error').textContent='Engine unavailable.'}
+ btn.disabled=false
+}
+form.onsubmit=e=>{e.preventDefault();enter(true)}
+enter(false)
+</script></html>

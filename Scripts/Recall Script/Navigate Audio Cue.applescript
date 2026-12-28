@@ -1,8 +1,11 @@
-global EDIT_ONLY
-global USER_CUE_MODE, NAVCUES_POPUP, USER_DIRECTION, USER_PRESELECT_CUE, USER_INCLUDE_INDIRECT_MEDIA
-global USER_OUTPUT_COLUMN, USER_THRESH
+--------------------------------------------------------------------------------
+-- Global Define - Navigate Audio Cue
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
+global USER_CUE_MODE, NAVCUES_POPUP, USER_DIRECTION, USER_PRESELECT_CUE, USER_INCLUDE_INDIRECT_MEDIA, USER_OUTPUT_COLUMN, USER_THRESH
 set USER_CUE_MODE to "AUDIO" -- "SHARED", "BROKEN", "LOADED", "PAUSED", "RUNNING", "AUDIO", "VIDEO", "OUTPUT"
 --set NAVCUES_POPUP to false -- true = popup selection, false = direct navigation
 --set USER_DIRECTION to "previous" -- "forward" or "previous"
@@ -10,7 +13,6 @@ set USER_CUE_MODE to "AUDIO" -- "SHARED", "BROKEN", "LOADED", "PAUSED", "RUNNING
 --set USER_INCLUDE_INDIRECT_MEDIA to true
 --set USER_OUTPUT_COLUMN to 1 -- For "OUTPUT" mode only, 0 for "MASTER"
 --set USER_THRESH to -100 -- Output level threshold (dB)
-
 
 --------------------------------------------------------------------------------
 -- Inicializa as Utilities
@@ -34,11 +36,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.navigate-audio-cue"
-property SCRIPT_VERSION : "3.6"
+property SCRIPT_VERSION : "3.6.2"
 property SCRIPT_DESCRIPTION : "Selects cues using the audio navigation filter."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Navigate-Cues"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Navigate Cues.scpt"

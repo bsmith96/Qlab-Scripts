@@ -1,10 +1,10 @@
 -- Deprecated. Retain this compiled path for direct and legacy callers.
-property SCRIPT_VERSION : "4.0.0"
+property SCRIPT_VERSION : "4.0.1"
 property SCRIPT_DESCRIPTION : "Deprecated alias for Apply Cue Template."
 property QLAB_COMPATIBILITY : "4"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.5+, Apply Cue Template.scpt"
-global EDIT_ONLY, TARGET_LIST_NAME, TEMPLATE_GROUP_NAME, TEMPLATE_NAME, TEMPLATE_POPUP
-global TEMPLATE_LIST_NAME, ROUTING_MODE, AUTO_ADAPT_ROUTING, MONO_ROUTING_MODE, PRESERVE_INPUT_LEVELS, COPY_GANGS
+global EDIT_ONLY, TARGET_LIST_NAME, TEMPLATE_GROUP_NAME, TEMPLATE_POPUP
+global ROUTING_MODE, AUTO_ADAPT_ROUTING, MONO_ROUTING_MODE, PRESERVE_INPUT_LEVELS, COPY_GANGS
 set modeUtils to my loadQLabUtilities()
 modeUtils's runRecall("Cue:Inspector:Audio Level:Apply Cue Template.scpt")
 

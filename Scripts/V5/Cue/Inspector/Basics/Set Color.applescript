@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "2.1.1"
-property SCRIPT_DESCRIPTION : "Applies a selected color to cues or cue lists."
+property SCRIPT_VERSION : "2.2.0"
+property SCRIPT_DESCRIPTION : "Applies a primary or second color to cues or cue lists."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.13.0+"
 
 -- Previous macOS annotation: "10.14.6+"
 -- Previous QLab annotation: "4.7+"
@@ -30,53 +30,63 @@ modeUtils's initColorConfig()
 --------------------------------------------------------------------------------
 -- 🎨 Paletas de Cores com Emoji
 --------------------------------------------------------------------------------
-property basicColors : {"⚪️ none", "🔴 red", "🟠 orange", "🟢 green", "🔵 blue", "🟣 purple"}
-property extendedColors : {"⚫️ grey", "🟤 edgecombGray", "🌸 mauve", "🟡 chartreuse", "🟡 bastardAmber", "🌸 lilac", "🟡 maize", "🟦 glaucous", "🌸 fuchsia", "⚪️ ecru", "🟠 coral", "🟦 cerulean", "🟩 celadon", "⚪️ bisque", "🟩 avocado", "🟡 ochre", "🟩 olive", "🟫 puce", "🟥 rufous", "🟩 sage", "🔴 scarlet", "🟩 seaFoamGreen", "🟦 skyBlue", "🟫 taupe", "🟩 verdigris", "🔴 vermillion", "🟩 viridian", "🟫 fulvous", "🟫 wenge", "🔵 zaffre", "🔵 indigo"}
+property basicColors : {{"⚪ No color", "none"}, {"🔴 Red", "red"}, {"🟠 Orange", "orange"}, {"🟡 Yellow", "yellow"}, {"🟢 Green", "green"}, {"🩵 Cyan", "cyan"}, {"🔵 Blue", "blue"}, {"🟣 Purple", "purple"}, {"🩷 Magenta", "magenta"}, {"🔴 Crimson", "crimson"}, {"🟠 Peach", "peach"}, {"🟢 Olive", "olive"}, {"🟢 Forest", "forest"}, {"🩵 Sky Blue", "sky blue"}, {"🔵 Midnight", "midnight"}, {"🟣 Indigo", "indigo"}, {"🟣 Lavender", "lavender"}, {"🟣 Plum", "plum"}, {"🟣 Berry", "berry"}, {"🩷 Hot Pink", "hot pink"}, {"⚫ Gray", "gray"}}
+property extendedColors : {{"🟤 edgecombGray", "edgecombGray"}, {"🌸 mauve", "mauve"}, {"🟡 chartreuse", "chartreuse"}, {"🟡 bastardAmber", "bastardAmber"}, {"🌸 lilac", "lilac"}, {"🟡 maize", "maize"}, {"🟦 glaucous", "glaucous"}, {"🌸 fuchsia", "fuchsia"}, {"⚪️ ecru", "ecru"}, {"🟠 coral", "coral"}, {"🟦 cerulean", "cerulean"}, {"🟩 celadon", "celadon"}, {"⚪️ bisque", "bisque"}, {"🟩 avocado", "avocado"}, {"🟡 ochre", "ochre"}, {"🟫 puce", "puce"}, {"🟥 rufous", "rufous"}, {"🟩 sage", "sage"}, {"🔴 scarlet", "scarlet"}, {"🟩 seaFoamGreen", "seaFoamGreen"}, {"🟫 taupe", "taupe"}, {"🟩 verdigris", "verdigris"}, {"🔴 vermillion", "vermillion"}, {"🟩 viridian", "viridian"}, {"🟫 fulvous", "fulvous"}, {"🟫 wenge", "wenge"}, {"🔵 zaffre", "zaffre"}}
+property secondOption : "▶ Second cue color…"
 
---------------------------------------------------------------------------------
--- 🚀 Função Principal (interativo ou externo)
---------------------------------------------------------------------------------
 on applyColorToSelection(optionalColor)
 	-- Determinar paleta com base no flag
 	if EXTENDED_COLORS then
-		set colorList to basicColors & extendedColors
+		set palettePairs to basicColors & extendedColors
 	else
-		set colorList to basicColors
+		set palettePairs to basicColors
 	end if
 	
-	-- Modo interativo: escolher cor
+	set editSecond to false
+	set selectedColor to optionalColor
 	if optionalColor is missing value then
-		set choiceText to item 1 of (QS_LIBRARY's uiColorChoice(colorList))
-		
-		set AppleScript's text item delimiters to " "
-		set tokens to every text item of choiceText
-		set AppleScript's text item delimiters to ""
-		if (count of tokens) > 1 then
-			set selectedColor to item 2 of tokens
-		else
-			set selectedColor to choiceText
+		set colorList to {}
+		repeat with pairEntry in palettePairs
+			set end of colorList to item 1 of pairEntry
+		end repeat
+		set choiceText to item 1 of (QS_LIBRARY's chooseItems({secondOption} & colorList, {uiTitle:"QLab Color Picker", uiPrompt:"Choose the primary color or edit the second color:", uiItems:{item 1 of colorList}}))
+		if choiceText is secondOption then
+			set editSecond to true
+			set choiceText to item 1 of (QS_LIBRARY's chooseItems(colorList, {uiTitle:"Second Cue Color", uiPrompt:"Color after start. No color disables the second color.", uiItems:{item 1 of colorList}}))
 		end if
-	else
-		set selectedColor to optionalColor
+		repeat with pairEntry in palettePairs
+			if choiceText is item 1 of pairEntry then
+				set selectedColor to item 2 of pairEntry
+				exit repeat
+			end if
+		end repeat
 	end if
-	
-	-- Aplicar cor
+
+	set appliedCount to 0
+	set lastFailure to ""
 	tell application id "com.figure53.Qlab.5" to tell QS_WORKSPACE
 		set selItems to selected as list
 		if (count of selItems) is 0 then set selItems to {current cue list}
-		
 		repeat with itm in selItems
 			try
-				set q color of itm to selectedColor
+				if editSecond then
+					set q color 2 of itm to selectedColor
+					set use q color 2 of itm to (selectedColor is not "none")
+				else
+					set q color of itm to selectedColor
+				end if
+				set appliedCount to appliedCount + 1
 			on error errMsg
-				log "[Color Picker] Failed to set color for item: " & errMsg
+				set lastFailure to errMsg
 			end try
 		end repeat
-		
-		if optionalColor is missing value then
-			QS_LIBRARY's uiColorApplied(selectedColor, (count of selItems))
-		end if
 	end tell
+	if appliedCount < (count of selItems) then
+		QS_LIBRARY's showAlert("QLab Color Picker", {uiDetail:"Applied to " & appliedCount & " of " & (count of selItems) & ". " & lastFailure})
+	else if optionalColor is missing value then
+		if editSecond then set selectedColor to "Second — " & selectedColor
+		QS_LIBRARY's uiColorApplied(selectedColor, appliedCount)
+	end if
 end applyColorToSelection
 
 --------------------------------------------------------------------------------

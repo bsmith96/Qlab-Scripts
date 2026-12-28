@@ -1,12 +1,11 @@
 --------------------------------------------------------------------------------
--- Universal QLab Media Controller
+-- Global Define - Universal QLab Media Controller
 --------------------------------------------------------------------------------
-global EDIT_ONLY
-global USER_APP, USER_MODE, ACTION_TO_PERFORM, FADE_TIME, SPOTIFY_ARG
-global PLAYLIST_NAME, ENABLE_EQ, SHUFFLE_PLAYLIST, REPEAT_PLAYLIST, SET_VOLUME
-global SCRIPT_LANG
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 --set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
+global USER_APP, USER_MODE, ACTION_TO_PERFORM, FADE_TIME, SPOTIFY_ARG, PLAYLIST_NAME, ENABLE_EQ, SHUFFLE_PLAYLIST, REPEAT_PLAYLIST, SET_VOLUME, SCRIPT_LANG
 set USER_APP to "Spotify" -- (Spotify, TIDAL, VLC, iTunes, Music)
 set USER_MODE to "complete" --(simple, complete)
 set ACTION_TO_PERFORM to "Toggle" --(Play, Pause, Toggle, Next, Previous, Increase Volume, Decrease Volume, Shuffle, Repeat)
@@ -18,7 +17,6 @@ set FADE_TIME to 30 -- duração do fade em segundos
 --set REPEAT_PLAYLIST to false
 --set SET_VOLUME to 0 -- volume alvo final 0..100
 --set SCRIPT_LANG to "pt"-- "en" ou "pt" para TIDAL menu labels
-
 
 --------------------------------------------------------------------------------
 -- Inicializa as Utilities
@@ -42,11 +40,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.universal-qlab-media-controller"
-property SCRIPT_VERSION : "2.6"
+property SCRIPT_VERSION : "2.6.2"
 property SCRIPT_DESCRIPTION : "Controls playback in the selected media player."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Media-player-control"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab), Automation (System Events), Accessibility, Automation (selected player)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Media player control.scpt"

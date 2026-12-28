@@ -1,15 +1,11 @@
 --------------------------------------------------------------------------------
--- Global Define - for Add Cue
+-- Global Define - Add Camera Cue
 --------------------------------------------------------------------------------
-global SHOW_NOTIFICATIONS, SKIP_IF_DISARMED
---set SHOW_NOTIFICATIONS to true
---set SKIP_IF_DISARMED to false -- QLab 5
-global EDIT_ONLY
-global TARGET_LIST_NAME, CUE_TYPE, APPEND_TARGET_TO_NAME, ADD_CUE_POPUP
-global CREATE_LIST_IF_MISSING
-global SET_CUE_ARMED
-global SET_CUE_CONTINUE, SET_CUE_AUTOLOAD, SET_CUE_FLAGGED
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
+
+global TARGET_LIST_NAME, CUE_TYPE, APPEND_TARGET_TO_NAME, ADD_CUE_POPUP, CREATE_LIST_IF_MISSING, SET_CUE_ARMED, SET_CUE_CONTINUE, SET_CUE_AUTOLOAD, SET_CUE_FLAGGED, SKIP_IF_DISARMED
 
 set TARGET_LIST_NAME to ""
 set CUE_TYPE to "camera" -- "audio", "video", "start", "pause", "stop", "devamp", "fade"....
@@ -20,12 +16,12 @@ set CUE_TYPE to "camera" -- "audio", "video", "start", "pause", "stop", "devamp"
 --set SET_CUE_CONTINUE to "continue" -- "continue", "follow", "do not continue"
 --set SET_CUE_AUTOLOAD to true
 --set SET_CUE_FLAGGED to true
+--set SKIP_IF_DISARMED to false -- QLab 5
 
 --------------------------------------------------------------------------------
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
 set utils to my loadQLabUtilities()
-
 utils's runRecall("Cue:Add Cue.scpt")
 
 on loadQLabUtilities()
@@ -44,11 +40,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.add-cue-camera"
-property SCRIPT_VERSION : "5.0.0"
+property SCRIPT_VERSION : "5.0.3"
 property SCRIPT_DESCRIPTION : "Creates a Camera cue using the configured settings."
-property SEPARATE_PROCESS : true
+property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Add-Cue"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.16.0+, Add Cue.scpt"

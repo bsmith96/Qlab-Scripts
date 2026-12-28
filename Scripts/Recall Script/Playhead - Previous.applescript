@@ -1,15 +1,13 @@
-property SCRIPT_ID : "qlab.recall.playhead-previous"
-property SCRIPT_VERSION : "1.0.0"
-property SCRIPT_DESCRIPTION : "Moves the playhead up."
-property SEPARATE_PROCESS : false
-property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
-property QLAB_COMPATIBILITY : "5"
-property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.15.1+, Previous.scpt"
-
-global EDIT_ONLY
+--------------------------------------------------------------------------------
+-- Global Define - Playhead Previous
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 set EDIT_ONLY to false
+--set SHOW_NOTIFICATIONS to false
+
+--------------------------------------------------------------------------------
+-- Inicializa as Utilities
+--------------------------------------------------------------------------------
 set utils to my loadQLabUtilities()
 utils's runRecall("Control:Playhead:Previous.scpt")
 
@@ -24,3 +22,16 @@ on loadQLabUtilities()
 	if not (lib's requireLibraryVersion("1.15.1")) then error "Utilities 1.15.1 required"
 	return lib
 end loadQLabUtilities
+
+--------------------------------------------------------------------------------
+-- Script metadata
+--------------------------------------------------------------------------------
+property SCRIPT_ID : "qlab.recall.playhead-previous"
+property SCRIPT_VERSION : "1.0.2"
+property SCRIPT_DESCRIPTION : "Moves the playhead up."
+property SEPARATE_PROCESS : false
+property SCRIPT_AUTHOR : "Antonio Nunes"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Playhead"
+property QLAB_COMPATIBILITY : "5"
+property REQUIRES_PERMISSIONS : "Automation (QLab)"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.15.1+, Previous.scpt"

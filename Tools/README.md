@@ -1,3 +1,7 @@
+## Shared Python helpers
+
+`Tools/Shared` contains MediaTools.py for media operations and ShowControl.py for QLab control. Keep the full repository together. The Remote imports ShowControl directly. Manager stages both helpers at the root of the Qlab script library so existing AppleScripts keep their installed paths.
+
 ## 0.1.21 — Managed Show Logger and Cue Expiration dependencies
 
 The Manager stages the two Perl helpers and the Show Logger runtime in the reviewed library plan for QLab 5. It builds the marker helper and URL launcher locally using macOS Command Line Tools; Python 3.9+, clang and Swift are required. Choose the complete repository containing Scripts and Tools. Missing or invalid dependencies stop preparation; existing installations remain unchanged. QLab may stay open during installation. Stop Show Logger recording and avoid running scripts while applying changes. The runtime lives at `V5/Tools/Show Logger Runtime` and is included in the same manifest, upgrade, uninstall and rollback. Existing Show Logger recordings, Sessions and customized exports.json in Application Support are not replaced or removed. Defaults apply if no exports.json exists. The standalone installation remains supported as fallback. Workspace-specific OSC configuration is still manual. The URL launcher is registered after apply/rollback.
@@ -58,7 +62,7 @@ Em Overview, use Install / Update para revisar a biblioteca e os templates. O QL
 
 ### Templates do QLab 5
 
-Mantenha as workspaces editáveis .qlab5 diretamente em Templates. O Manager verifica o arquivo e prepara uma cópia idêntica com a extensão .qlab5template em ~/Library/Application Support/QLab/Templates/. A instalação inclui audio/Frog.aiff quando referenciado. O QLab pode listar a pasta audio entre os itens inválidos. Backups e subpastas de projetos ficam de fora. QLab 3 e 4 mantêm as extensões anteriores.
+Mantenha as workspaces editáveis .qlab5 diretamente em Templates. O Manager verifica o arquivo e prepara uma cópia idêntica com a extensão .qlab5template em ~/Library/Application Support/QLab/Templates/. O template Default v5 usa /System/Library/Sounds/Frog.aiff do macOS. O Manager não copia mídias locais. Backups e subpastas de projetos ficam de fora. QLab 3 e 4 mantêm as extensões anteriores.
 
 - NEW instala um template ausente. UNCHANGED indica conteúdo idêntico.
 - UPDATE substitui após aprovação apenas a cópia que ainda corresponde à última instalada pelo Manager. PRESERVE mantém os documentos locais modificados ou de origem desconhecida.

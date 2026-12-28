@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "2.4.1"
+property SCRIPT_VERSION : "2.4.2"
 property SCRIPT_DESCRIPTION : "Removes unwanted file extensions from cue names and optionally renumbers cues."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes / Based on Sam Schloegel's work"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+, Renumber select cues.scpt (optional)"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+, Renumber select cues.scpt (optional)"
 
 -- Removes file extensions, normalizes casing, replaces underscores, removes extra spaces, strips leading numbers. All config properties support global override.
 -- Previous macOS annotation: "10.15.7"
@@ -26,41 +26,7 @@ set QS_CONTEXT to modeUtils's beginExecution(5, true, false)
 if QS_CONTEXT is missing value then return
 set QS_WORKSPACE to item 3 of QS_CONTEXT
 
-try
-	FORBIDDEN_EXTENSIONS
-on error
-	set FORBIDDEN_EXTENSIONS to {".mp3", ".wav", ".mp4"}
-end try
-
-try
-	NORMALIZE_TO_LOWER
-on error
-	set NORMALIZE_TO_LOWER to true
-end try
-
-try
-	REMOVE_DOUBLE_SPACES
-on error
-	set REMOVE_DOUBLE_SPACES to true
-end try
-
-try
-	REMOVE_LEADING_NUMBERS
-on error
-	set REMOVE_LEADING_NUMBERS to true
-end try
-
-try
-	ADD_PREFIX_SUFFIX
-on error
-	set ADD_PREFIX_SUFFIX to false
-end try
-
-try
-	APPLY_TO
-on error
-	set APPLY_TO to "q name"
-end try
+QS_LIBRARY's initNamingFor("q name")
 
 
 
@@ -145,7 +111,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.11.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -155,6 +121,6 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.11.0")) then error "Utilities 1.11.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities

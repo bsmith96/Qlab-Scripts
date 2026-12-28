@@ -1,21 +1,21 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "1.4.0"
+property SCRIPT_VERSION : "1.7.5"
 property SCRIPT_DESCRIPTION : "Sets absolute or relative levels for selected cues and matrix channels."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.16.0+"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+"
 
 -- Previous macOS annotation: "10.15.7"
 
 --------------------------------------------------------------------------------
 -- 🛠 Loader, Utility Init, and Globals Injection
 --------------------------------------------------------------------------------
-global LEVEL_MATRIX_LIST, LEVEL_DB, RELATIVE_MODE, LEVEL_POPUP
+global LEVEL_SCOPE, LEVEL_MATRIX_LIST, LEVEL_DB, RELATIVE_MODE, LEVEL_POPUP
 
 global EDIT_ONLY, QS_CONTEXT, QS_WORKSPACE, QS_LIBRARY
 set modeUtils to my loadQLabUtilities()
@@ -26,6 +26,12 @@ set QS_WORKSPACE to item 3 of QS_CONTEXT
 
 set utils to modeUtils
 modeUtils's initLevelConfig()
+if LEVEL_SCOPE is "main" then
+	-- Legacy Main Volume Recalls used Set Level as their entry point.
+	set mainScript to modeUtils's getScriptFromLibrary("Cue:Inspector:Audio Level:Main Volume.scpt")
+	return modeUtils's runLinked(mainScript, QS_CONTEXT)
+end if
+if LEVEL_SCOPE is not "cue" then error "Invalid LEVEL_SCOPE"
 
 --------------------------------------------------------------------------------
 -- 🚀 Prompt for delta if enabled
@@ -87,7 +93,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.16.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -97,7 +103,7 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.16.0")) then error "Utilities 1.16.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities
 

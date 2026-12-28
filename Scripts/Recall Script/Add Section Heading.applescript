@@ -1,10 +1,11 @@
 --------------------------------------------------------------------------------
--- Global Define - for Add Cue
+-- Global Define - Add Section Heading
 --------------------------------------------------------------------------------
-global EDIT_ONLY
-global TARGET_LIST_NAME, MEMO_AUTO_CONTINUE, HEADING_POSITION, SECTION_NAME
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 --set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
+global TARGET_LIST_NAME, MEMO_AUTO_CONTINUE, HEADING_POSITION, SECTION_NAME
 set TARGET_LIST_NAME to ""
 --set MEMO_AUTO_CONTINUE to true
 --set HEADING_POSITION to "after" -- "after", "before", "section"
@@ -14,7 +15,6 @@ set TARGET_LIST_NAME to ""
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
 set utils to my loadQLabUtilities()
-
 utils's runRecall("Tools:Add Section Heading.scpt")
 
 on loadQLabUtilities()
@@ -33,11 +33,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.add-section-heading"
-property SCRIPT_VERSION : "2.3"
+property SCRIPT_VERSION : "2.3.3"
 property SCRIPT_DESCRIPTION : "Inserts a Memo cue as a section heading."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Add-Section-Heading"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Add Section Heading.scpt"

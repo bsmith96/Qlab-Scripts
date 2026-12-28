@@ -1,16 +1,14 @@
 --------------------------------------------------------------------------------
--- Apply Cue Template
+-- Global Define - Apply Cue Template
 --------------------------------------------------------------------------------
-global EDIT_ONLY
-global TEMPLATE_LIST_NAME, ROUTING_MODE, AUTO_ADAPT_ROUTING, MONO_ROUTING_MODE, PRESERVE_INPUT_LEVELS, COPY_GANGS
-global TARGET_LIST_NAME, TEMPLATE_GROUP_NAME, TEMPLATE_NAME, TEMPLATE_POPUP
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
+global ROUTING_MODE, AUTO_ADAPT_ROUTING, MONO_ROUTING_MODE, PRESERVE_INPUT_LEVELS, COPY_GANGS, TARGET_LIST_NAME, TEMPLATE_GROUP_NAME, TEMPLATE_POPUP
 set TARGET_LIST_NAME to "Script Files"
---set TEMPLATE_GROUP_NAME to "Routing templates"
---set TEMPLATE_NAME to "Default"
---set TEMPLATE_POPUP to false -- requires TEMPLATE_NAME and ROUTING_MODE
---set TEMPLATE_LIST_NAME to "Script Files"
+set TEMPLATE_GROUP_NAME to "Routing templates"
+--set TEMPLATE_POPUP to false -- requires one template and a fixed ROUTING_MODE
 --set ROUTING_MODE to "all" -- all | skip_master | skip_outputs | skip_inputs_master | skip_crosspoints
 --set AUTO_ADAPT_ROUTING to false -- default true, use false for strict matching
 --set MONO_ROUTING_MODE to "dual_mono" -- dual_mono | odd_even
@@ -42,11 +40,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.apply-cue-template"
-property SCRIPT_VERSION : "4.1.0"
+property SCRIPT_VERSION : "4.2.0"
 property SCRIPT_DESCRIPTION : "Applies template routing to the selected cues."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Apply-Cue-Template"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.7+, Apply Cue Template.scpt"

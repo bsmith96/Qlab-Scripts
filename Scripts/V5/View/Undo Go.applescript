@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "5.10.2"
+property SCRIPT_VERSION : "5.10.4"
 property SCRIPT_DESCRIPTION : "Stops the previous GO sequence and cancels active pre-waits."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+"
 
 -- Previous macOS annotation: "10.14.6+"
 -- Previous QLab annotation: "4.7+"
@@ -16,8 +16,6 @@ property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
 --------------------------------------------------------------------------------
 -- ⚙️ Configurações
 --------------------------------------------------------------------------------
-property SHOW_NOTIFICATION : false -- alterna notificações on/off
-property LOG_DETAILS : false -- mostra log detalhado no console
 
 --------------------------------------------------------------------------------
 -- 🛠️ Loader and Globals
@@ -29,6 +27,8 @@ set QS_LIBRARY to modeUtils
 set QS_CONTEXT to modeUtils's beginExecution(5, true, false)
 if QS_CONTEXT is missing value then return
 set QS_WORKSPACE to item 3 of QS_CONTEXT
+global SHOW_NOTIFICATION, LOG_DETAILS
+QS_LIBRARY's initUndoGoConfig()
 
 set utils to modeUtils
 
@@ -66,9 +66,9 @@ on panicForwardFrom(startCue)
 			if startingCue is not missing value then
 				try
 					set selected to {startingCue}
-					set playhead to startingCue
+					set playback position of currentList to startingCue
 				on error errMsg
-					log "⚠️ Could not move playhead: " & errMsg
+					error "Could not move playhead: " & errMsg
 				end try
 			end if
 			
@@ -244,7 +244,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.11.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -254,7 +254,7 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.11.0")) then error "Utilities 1.11.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities
 
@@ -263,21 +263,23 @@ end loadQLabUtilities
 --------------------------------------------------------------------------------
 on movePlayheadUpToArmedCue()
 	tell application id "com.figure53.Qlab.5"
-		tell QS_WORKSPACE
-			repeat
-				movePlayheadUpASequence
-				set selectedCues to selected as list
-				if selectedCues is {} then
-					if SHOW_NOTIFICATION is true then
-						QS_LIBRARY's uiNothingArmed()
-					end if
-					return missing value
-				end if
-				set theCue to last item of selectedCues
-				if armed of theCue is true then return theCue
-			end repeat
-		end tell
+		set activeList to current cue list of QS_WORKSPACE
+		set seenCues to {}
+		set initialCue to playback position of activeList
+		if initialCue is not missing value then set end of seenCues to uniqueID of initialCue
+		repeat
+			tell activeList to movePlayheadUpASequence
+			set theCue to playback position of activeList
+			if theCue is missing value then exit repeat
+			set cueID to uniqueID of theCue
+			if seenCues contains cueID then exit repeat
+			if armed of theCue then return theCue
+			set end of seenCues to cueID
+		end repeat
+		if initialCue is not missing value then set playback position of activeList to initialCue
 	end tell
+	if SHOW_NOTIFICATION then QS_LIBRARY's uiNothingArmed()
+	return missing value
 end movePlayheadUpToArmedCue
 
 --------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "4.1.1"
+property SCRIPT_VERSION : "4.2.0"
 property SCRIPT_DESCRIPTION : "Applies template routing to the selected cues."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
@@ -18,8 +18,8 @@ property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
 --------------------------------------------------------------------------------
 
 -- 🔧 Globais configuráveis (podem vir de initGlobals / Notes)
-global TEMPLATE_LIST_NAME, ROUTING_MODE, AUTO_ADAPT_ROUTING, MONO_ROUTING_MODE, PRESERVE_INPUT_LEVELS, COPY_GANGS
-global TARGET_LIST_NAME, TEMPLATE_GROUP_NAME, TEMPLATE_NAME, TEMPLATE_POPUP
+global ROUTING_MODE, AUTO_ADAPT_ROUTING, MONO_ROUTING_MODE, PRESERVE_INPUT_LEVELS, COPY_GANGS
+global TARGET_LIST_NAME, TEMPLATE_GROUP_NAME, TEMPLATE_POPUP
 
 
 --------------------------------------------------------------------------------
@@ -49,19 +49,19 @@ try
 		set outputMemo to my onlyOne((every cue of configList whose q name is "Output channel count"), "Output channel count")
 		set outputsN to (notes of outputMemo) as integer
 		if outputsN < 1 then error "Invalid output channel count."
-		set sourceList to my onlyOne((every cue list whose q name is TEMPLATE_LIST_NAME), TEMPLATE_LIST_NAME)
-		set sourceGroup to my onlyOne((every cue of sourceList whose q name is TEMPLATE_GROUP_NAME), TEMPLATE_GROUP_NAME)
+		set sourceGroup to my onlyOne((every cue of configList whose q name is TEMPLATE_GROUP_NAME), TEMPLATE_GROUP_NAME)
+		if q type of sourceGroup is not "Group" then error "Expected a template group."
 		set choices to {}
-		repeat with c in (cues of sourceGroup)
-			if q type of c is in {"Audio", "Video", "Mic"} then set end of choices to q name of c
-		end repeat
+		set sources to {}
+		my collectTemplates(sourceGroup, "", choices, sources)
 		if choices is {} then error "No audio templates in this group."
-		set chosenName to TEMPLATE_NAME
-		if chosenName is "" and TEMPLATE_POPUP then
-			set chosenName to item 1 of (QS_LIBRARY's uiTemplateChoice(choices))
+		if TEMPLATE_POPUP then
+			set chosenPath to item 1 of (QS_LIBRARY's uiTemplateChoice(choices))
+		else
+			set chosenPath to my onlyOne(choices, "silent mode requires exactly one template")
 		end if
-		if chosenName is "" or chosenName is not in choices then error "Set a valid TEMPLATE_NAME."
-		set src to my onlyOne((every cue of sourceGroup whose q name is chosenName), chosenName)
+		set src to item (my templateIndex(choices, chosenPath)) of sources
+		set chosenName to q name of src
 		set inputN to audio input channels of src
 		-- A stereo file can be used as a pre-balanced mono matrix.
 		set monoPreset to (chosenName ends with " (Mono)")
@@ -141,7 +141,7 @@ try
 		if failedRestore then error why & " Incomplete restore. Check the matrix."
 		error why number failureNumber
 	end try
-	QS_LIBRARY's uiTemplateDone(chosenName, (count batch))
+	QS_LIBRARY's uiTemplateDone(chosenPath, (count batch))
 on error why number n
 	if n is -128 then error number -128
 	if TEMPLATE_POPUP then
@@ -237,3 +237,31 @@ on loadQLabUtilities()
 	if not (lib's requireLibraryVersion("1.13.0")) then error "Utilities 1.13.0 required"
 	return lib
 end loadQLabUtilities
+
+on collectTemplates(parentGroup, prefixText, labels, sources)
+	tell application id "com.figure53.QLab.4"
+		repeat with childRef in (cues of parentGroup)
+			set childCue to contents of childRef
+			set kindText to q type of childCue
+			if kindText is in {"Group", "Audio", "Video", "Mic"} then
+				set leafText to q name of childCue as text
+				if leafText is "" then set leafText to q display name of childCue as text
+				set fullLabel to prefixText & leafText
+				if kindText is "Group" then
+					my collectTemplates(childCue, fullLabel & " / ", labels, sources)
+				else
+					if fullLabel is in labels then error "Duplicate template path: " & fullLabel
+					set end of labels to fullLabel
+					set end of sources to childCue
+				end if
+			end if
+		end repeat
+	end tell
+end collectTemplates
+
+on templateIndex(labels, chosenPath)
+	repeat with i from 1 to count labels
+		if item i of labels is chosenPath then return i
+	end repeat
+	error "Unknown template path."
+end templateIndex

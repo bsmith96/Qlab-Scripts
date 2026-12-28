@@ -1,20 +1,21 @@
-global EDIT_ONLY, LOG_ACTION, LOG_LABEL
+--------------------------------------------------------------------------------
+-- Global Define - Show Logger (Report)
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 set EDIT_ONLY to false
+--set SHOW_NOTIFICATIONS to false
+
+global LOG_ACTION, LOG_LABEL
 set LOG_ACTION to "report"
 set LOG_LABEL to ""
 
+--------------------------------------------------------------------------------
+-- Inicializa as Utilities
+--------------------------------------------------------------------------------
 set utils to my loadQLabUtilities()
 -- Blank in generic Recalls. Setup binds Script Cues to their own workspace.
 set loggerWorkspaceID to ""
-if loggerWorkspaceID is "" then
-    utils's runRecall("Tools:Show Logger.scpt")
-else
-    set appID to "com.figure53.QLab.5"
-    set wsRef to utils's getWorkspaceByID(appID, loggerWorkspaceID)
-    set utils's libraryMajor to 5
-    set targetScript to utils's getScriptFromLibrary("Tools:Show Logger.scpt")
-    utils's runLinked(targetScript, {appID, loggerWorkspaceID, wsRef})
-end if
+utils's runRecallForWorkspace("Tools:Show Logger.scpt", 5, loggerWorkspaceID)
 
 on loadQLabUtilities()
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -24,16 +25,19 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.13.0")) then error "Utilities 1.13.0 required"
+	if not (lib's requireLibraryVersion("1.23.0")) then error "Utilities 1.23.0 required"
 	return lib
 end loadQLabUtilities
 
+--------------------------------------------------------------------------------
+-- Script metadata
+--------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.show-logger-report"
-property SCRIPT_VERSION : "1.0.0"
+property SCRIPT_VERSION : "1.0.3"
 property SCRIPT_DESCRIPTION : "Export and reveal the report for this workspace."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Show-Logger"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab), Documents folder"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.13.0+, Show Logger.scpt, Show Logger runtime"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.23.0+, Show Logger.scpt, Show Logger runtime"

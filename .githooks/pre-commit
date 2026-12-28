@@ -1,0 +1,37 @@
+#!/bin/sh
+# Inspect the staged blobs, including nested binary plists saved by QLab.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+python3 - <<'PY'
+import plistlib, re, subprocess, sys
+
+def git(*args):
+    return subprocess.check_output(['git', *args])
+
+def inspect(value):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            inspect(k)
+            inspect(v)
+    elif isinstance(value, list):
+        for v in value:
+            inspect(v)
+    elif isinstance(value, bytes) and value.startswith(b'bplist00'):
+        inspect(plistlib.loads(value))
+    elif isinstance(value, (str, bytes)):
+        raw = value.encode() if isinstance(value, str) else value
+        if re.search(rb'/(Users|Volumes)/|audio/Frog[.]aiff|[\w.+-]+@[\w.-]+[.][a-z]{2,}', raw.replace(b'\0', b''), re.I):
+            raise ValueError('local path, email or bundled audio reference')
+        if raw.startswith(b'book') and b'Users' in raw:
+            raise ValueError('local macOS bookmark')
+
+for path in git('ls-files', '-z', '--', 'Templates').decode().split('\0'):
+    if not path:
+        continue
+    if not re.fullmatch(r'Templates/Default v([45])(?:_Free)?[.]qlab\1', path):
+        sys.exit('Unexpected template file in Git: '+path)
+    try:
+        inspect(plistlib.loads(git('show', ':'+path)))
+    except Exception as error:
+        sys.exit('Review template before committing: '+path+' ('+str(error)+')')
+PY

@@ -1,22 +1,17 @@
 --------------------------------------------------------------------------------
+-- Global Define - Random Repeat Cue
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
+--set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
+
+global TARGET_CUE_NUMBER
+--set TARGET_CUE_NUMBER to "AMB999"
+
+--------------------------------------------------------------------------------
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
-global EDIT_ONLY
-global TARGET_CUE_NUMBER, LOOP_COUNT, PLAY_DELAY_MIN_MS, PLAY_DELAY_MAX_MS, STOP_DELAY_MIN_MS, STOP_DELAY_MAX_MS, USE_START, USE_STOP, RNG_SEED
-
---set TARGET_CUE_NUMBER to "AMB999"
---set LOOP_COUNT to 0 -- Infinite until stopped
---set PLAY_DELAY_MIN_MS to 0
---set PLAY_DELAY_MAX_MS to 600
---set STOP_DELAY_MIN_MS to 0
---set STOP_DELAY_MAX_MS to 1200
---set USE_START to true
---set USE_STOP to true
---set RNG_SEED to 12345 -- Optional fixed seed
---set EDIT_ONLY to true -- Run only in Edit mode
-
 set utils to my loadQLabUtilities()
-
 utils's runRecall("SFX Variations:Random Repeat Cue.scpt")
 
 on loadQLabUtilities()
@@ -35,11 +30,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.random-repeat-cue"
-property SCRIPT_VERSION : "1.0"
+property SCRIPT_VERSION : "1.0.3"
 property SCRIPT_DESCRIPTION : "Starts and stops a target cue at randomized intervals."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Random-Repeat-Cue"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Random Repeat Cue.scpt"

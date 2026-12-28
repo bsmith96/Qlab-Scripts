@@ -1,8 +1,8 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "2024.11.0"
-property SCRIPT_DESCRIPTION : "Toggles armed, flagged or auto-load states for multiple cues."
+property SCRIPT_VERSION : "2024.12.0"
+property SCRIPT_DESCRIPTION : "Toggles armed, flagged, auto-load or Skip If Disarmed states for multiple cues."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
@@ -16,7 +16,7 @@ property DEPENDENCIES : "Applescript Utilities.scpt 1.16.0+"
 --------------------------------------------------------------------------------
 -- ⚙️ User Configurations (Globals via Applescript Utilities)
 --------------------------------------------------------------------------------
-global CUE_PROPERTY -- "armed" | "flagged" | "autoload"
+global CUE_PROPERTY -- "armed" | "flagged" | "autoload" | "skipdiarm"
 global RELATIVE_MODE -- true/false
 
 global MULTITOGGLE_POPUP -- true/false : if true, ask a search string before toggling
@@ -150,6 +150,8 @@ on getCueProperty(aCue, propName)
 				return (flagged of aCue)
 			else if propName is "autoload" then
 				return (autoload of aCue)
+			else if propName is in {"skipdiarm", "skipdisarm", "skip if disarmed", "skip_if_disarmed"} then
+				return (skip if disarmed of aCue)
 			else
 				return missing value
 			end if
@@ -170,6 +172,8 @@ on setCueProperty(aCue, propName, newVal)
 				set flagged of aCue to newVal
 			else if propName is "autoload" then
 				set autoload of aCue to newVal
+			else if propName is in {"skipdiarm", "skipdisarm", "skip if disarmed", "skip_if_disarmed"} then
+				set skip if disarmed of aCue to newVal
 			end if
 		on error errMsg number errNum
 			tell application "Script Editor"

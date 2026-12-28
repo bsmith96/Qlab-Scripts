@@ -93,7 +93,7 @@ Bundle & organize
 ## Notas para triagem
 
 - RELATIVE_MODE define soma ao nível existente ou atribuição absoluta no Set Level. USE_DIRECT_SELECTION_TARGET escolhe a cue selecionada ou o alvo dela. Para Fade a configuração específica é FADE_MODE.
-- TEMPLATE_LIST_NAME aponta para a lista onde se procura o grupo de templates. TARGET_LIST_NAME identifica a lista de configuração de canais. Ambas usam Script Files por padrão.
+- TARGET_LIST_NAME identifica a lista com o Memo Output channel count e o grupo TEMPLATE_GROUP_NAME. O seletor mostra o caminho dos modelos nos subgrupos.
 - Save New Version automatiza a numeração major, minor e de teste com base no nome do projeto. Sugestão de manter como opção para equipes que usam essa convenção.
 - Clean or Reset Cue Name compara o nome atual com o padrão, limpa caracteres e pode recuperar o nome padrão. Sanitize Q Name remove extensões e oferece renumeração. Os objetivos se sobrepõem parcialmente. Testar com nomes que exigem alteração antes de unificar.
 - Cue Adjust Selection trabalha em lote com níveis, mídia, nomes, notas, tempos e MIDI. Conferir seleção, diálogo e efeito em uma única propriedade de cada vez.

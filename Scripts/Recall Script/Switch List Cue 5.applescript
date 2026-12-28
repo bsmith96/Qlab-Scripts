@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
--- Switch List Cue
+-- Global Define - Switch List Cue 5
 --------------------------------------------------------------------------------
-global EDIT_ONLY
-global TARGET_LIST_NAME, USER_CUE_LIST_INDEX, PRESERVE_PLAYHEAD
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 --set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
+global TARGET_LIST_NAME, USER_CUE_LIST_INDEX, PRESERVE_PLAYHEAD
 set TARGET_LIST_NAME to ""
 set USER_CUE_LIST_INDEX to 5
 --set PRESERVE_PLAYHEAD to false
-
 
 --------------------------------------------------------------------------------
 -- Inicializa as Utilities
@@ -32,11 +32,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.switch-list-cue-5"
-property SCRIPT_VERSION : "1.1"
+property SCRIPT_VERSION : "1.1.2"
 property SCRIPT_DESCRIPTION : "Switches to cue list 5."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Switch-List-Cue"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Switch List Cue.scpt"

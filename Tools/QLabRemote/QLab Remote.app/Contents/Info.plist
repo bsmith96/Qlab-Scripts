@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.qlabscripts.remote</string>
+<key>CFBundleExecutable</key><string>Remote</string>
+<key>NSAudioCaptureUsageDescription</key><string>Measure QLab output peaks without recording audio.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Discover QLab Remote engines on the network.</string><key>NSBonjourServices</key><array><string>_qlabremote._tcp</string></array>
+<key>CFBundleName</key><string>QLab Remote</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>Remote.icns</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string>
+</dict></plist>

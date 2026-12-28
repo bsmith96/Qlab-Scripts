@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "1.3.1"
+property SCRIPT_VERSION : "1.3.2"
 property SCRIPT_DESCRIPTION : "Shuffles child cues and configures auto-follow playback."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+"
 
 -- Previous macOS annotation: "10.14.6+"
 -- Previous QLab annotation: "4.7+"
@@ -26,35 +26,7 @@ set QS_CONTEXT to modeUtils's beginExecution(5, true, false)
 if QS_CONTEXT is missing value then return
 set QS_WORKSPACE to item 3 of QS_CONTEXT
 
-try
-	set GROUP_CUE_NUMBER to GROUP_CUE_NUMBER
-on error
-	set GROUP_CUE_NUMBER to "FOLD001"
-end try
-
-try
-	set OVERLAP_SECONDS to OVERLAP_SECONDS
-on error
-	set OVERLAP_SECONDS to -1
-end try
-
-try
-	set SHUFFLE_ENABLED to SHUFFLE_ENABLED
-on error
-	set SHUFFLE_ENABLED to true
-end try
-
-try
-	set AUTO_START_GROUP to AUTO_START_GROUP
-on error
-	set AUTO_START_GROUP to true
-end try
-
-try
-	set AVOID_SAME_ORDER to AVOID_SAME_ORDER
-on error
-	set AVOID_SAME_ORDER to true
-end try
+QS_LIBRARY's initShuffleConfig()
 
 try
 	set MAX_RESHUFFLE_ATTEMPTS to MAX_RESHUFFLE_ATTEMPTS
@@ -213,7 +185,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.11.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -223,6 +195,6 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.11.0")) then error "Utilities 1.11.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities

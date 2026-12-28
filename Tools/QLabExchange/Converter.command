@@ -6,7 +6,7 @@ if ! command -v python3 >/dev/null; then
     print "Instale o Python 3.8 ou superior."
     exit 1
 fi
-python3 convert.py "$source_file" "$base_file"
+python3 Engine/convert.py "$source_file" "$base_file"
 result=$?
 read -r "?Pressione Enter para fechar."
 exit "$result"

@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "3.0.0"
+property SCRIPT_VERSION : "3.0.1"
 property SCRIPT_DESCRIPTION : "Converts media and extracts individual tracks into the workspace."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
@@ -67,7 +67,12 @@ repeat with job in jobs
 			set sourceCue to cue id sourceID
 			if (POSIX path of (file target of sourceCue as alias)) is not sourceFile then error "Source changed."
 			if MEDIA_MODE is in {"AUTO", "AUDIO", "VIDEO"} then
+				set oldLabel to q name of sourceCue
 				set file target of sourceCue to POSIX file outFile
+				if kindName is "Audio" then
+					set newLabel to my convertedLabel(oldLabel, sourceFile, outFile)
+					if newLabel is not oldLabel then set q name of sourceCue to newLabel
+				end if
 			else
 				set selected to {sourceCue}
 				set wantedKind to outKind
@@ -113,3 +118,22 @@ on loadQLabUtilities()
 	if not (lib's requireLibraryVersion("1.16.0")) then error "Utilities 1.16.0 required"
 	return lib
 end loadQLabUtilities
+
+on convertedLabel(oldLabel, sourceFile, outFile)
+	if oldLabel is missing value or oldLabel is "" then return oldLabel
+	set suffixes to {}
+	repeat with filePath in {sourceFile, outFile}
+		set pathText to contents of filePath
+		repeat with i from (length of pathText) to 1 by -1
+			if character i of pathText is "/" then return oldLabel
+			if character i of pathText is "." then
+				set end of suffixes to text i thru -1 of pathText
+				exit repeat
+			end if
+		end repeat
+	end repeat
+	if (count suffixes) is not 2 then return oldLabel
+	set oldSuffix to item 1 of suffixes
+	if oldLabel does not end with oldSuffix or (length of oldLabel) ≤ (length of oldSuffix) then return oldLabel
+	return (text 1 thru ((length of oldLabel) - (length of oldSuffix)) of oldLabel) & item 2 of suffixes
+end convertedLabel

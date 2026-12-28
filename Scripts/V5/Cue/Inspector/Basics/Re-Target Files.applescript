@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "2.1.0"
+property SCRIPT_VERSION : "2.1.1"
 property SCRIPT_DESCRIPTION : "Replaces or relinks media file targets, including indirect selections."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.16.0+, MediaTools.py, Python 3"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+, MediaTools.py, Python 3"
 
 global EDIT_ONLY, QS_CONTEXT, QS_WORKSPACE, QS_LIBRARY
 global RETARGET_MODE, RETARGET_SCOPE
@@ -23,16 +23,7 @@ if QS_CONTEXT is missing value then return
 set QS_WORKSPACE to item 3 of QS_CONTEXT
 
 -- Defaults also support direct execution and earlier Recalls.
-try
-	get RETARGET_MODE
-on error
-	set RETARGET_MODE to "ASK"
-end try
-try
-	get RETARGET_SCOPE
-on error
-	set RETARGET_SCOPE to "SELECTED"
-end try
+QS_LIBRARY's initRetargetConfig()
 
 try
 	my retargetMedia()
@@ -221,7 +212,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.16.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -231,6 +222,6 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.16.0")) then error "Utilities 1.16.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities

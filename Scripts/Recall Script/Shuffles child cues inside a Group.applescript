@@ -1,20 +1,21 @@
 --------------------------------------------------------------------------------
--- Inicializa as Utilities
+-- Global Define - Shuffles Child Cues Inside a Group
 --------------------------------------------------------------------------------
-global EDIT_ONLY
-global GROUP_CUE_NUMBER, OVERLAP_SECONDS, SHUFFLE_ENABLED, AUTO_START_GROUP, AVOID_SAME_ORDER, MAX_RESHUFFLE_ATTEMPTS, RNG_SEED
+global SHOW_NOTIFICATIONS, EDIT_ONLY
+--set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
+global GROUP_CUE_NUMBER, OVERLAP_SECONDS, SHUFFLE_ENABLED, AUTO_START_GROUP, AVOID_SAME_ORDER
 --set GROUP_CUE_NUMBER to "FOLD001"
 --set OVERLAP_SECONDS to -1
 --set SHUFFLE_ENABLED to true
 --set AUTO_START_GROUP to true
 --set AVOID_SAME_ORDER to true
---set MAX_RESHUFFLE_ATTEMPTS to 12
---set RNG_SEED to 12345 -- Optional fixed seed
---set EDIT_ONLY to true -- Run only in Edit mode
 
+--------------------------------------------------------------------------------
+-- Inicializa as Utilities
+--------------------------------------------------------------------------------
 set utils to my loadQLabUtilities()
-
 utils's runRecall("SFX Variations:Shuffles child cues inside a Group.scpt")
 
 on loadQLabUtilities()
@@ -33,11 +34,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.shuffles-child-cues-inside-a-group"
-property SCRIPT_VERSION : "1.3.0"
+property SCRIPT_VERSION : "1.3.3"
 property SCRIPT_DESCRIPTION : "Shuffles child cues and configures auto-follow playback."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Shuffles-child-cues-inside-a-Group"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Shuffles child cues inside a Group.scpt"

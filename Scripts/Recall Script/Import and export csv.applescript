@@ -1,12 +1,14 @@
 --------------------------------------------------------------------------------
+--  Global Define - Import and Export CSV
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
+set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
+
+--------------------------------------------------------------------------------
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
-global EDIT_ONLY
-set EDIT_ONLY to true -- Run only in Edit mode
-
 set utils to my loadQLabUtilities()
-
-
 utils's runRecall("Files:Import and export csv.scpt")
 
 on loadQLabUtilities()
@@ -25,11 +27,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.import-and-export-csv"
-property SCRIPT_VERSION : "2.1"
+property SCRIPT_VERSION : "2.1.2"
 property SCRIPT_DESCRIPTION : "Transfers cue data between QLab and delimited text files."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes, ChatGPT"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Import-and-export-csv"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab), Automation (System Events), Read/write access to project files"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Import and export csv.scpt"

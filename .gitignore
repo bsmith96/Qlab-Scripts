@@ -50,5 +50,12 @@ Thumbs.db
 
 # Local rehearsal assets and snapshots
 /Archive/Local-Qlab-Scripts-2/
-/Templates/audio/*.wav
-/Templates/audio/*.flac
+
+# QLab creates backups, Show Logs and local media alongside workspaces.
+# Publish only these distribution templates.
+/Templates/*
+!/Templates/Default v4.qlab4
+!/Templates/Default v4_Free.qlab4
+!/Templates/Default v5.qlab5
+!/Templates/Default v5_Free.qlab5
+*.qlab[345]backup

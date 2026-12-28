@@ -12,9 +12,13 @@
 		<data>
 		1rbdTGc+NJPWnVW49Fly+fd/ftA=
 		</data>
+		<key>Resources/Manager.icns</key>
+		<data>
+		DQqoYmhowNJBCVIByqsizGzp3wE=
+		</data>
 		<key>Resources/ManagerBackend.sh</key>
 		<data>
-		FCZNmiNVR3Mrk5a5rYpP42vyTSA=
+		dqUnWU1bLoPUZLMzBZCGpw/JQMI=
 		</data>
 		<key>Resources/Scripts/main.scpt</key>
 		<data>
@@ -53,15 +57,26 @@
 			ScpDkG7gMCJugjBrehZN5VikN84p9FdQjBJJNTUcsWc=
 			</data>
 		</dict>
+		<key>Resources/Manager.icns</key>
+		<dict>
+			<key>hash</key>
+			<data>
+			DQqoYmhowNJBCVIByqsizGzp3wE=
+			</data>
+			<key>hash2</key>
+			<data>
+			vybhb941uW8w7eFwNuRliy5Asw4TeH+Mu89qOce6cmU=
+			</data>
+		</dict>
 		<key>Resources/ManagerBackend.sh</key>
 		<dict>
 			<key>hash</key>
 			<data>
-			FCZNmiNVR3Mrk5a5rYpP42vyTSA=
+			dqUnWU1bLoPUZLMzBZCGpw/JQMI=
 			</data>
 			<key>hash2</key>
 			<data>
-			tRwmI3Rs7lPd2fV5T0n0tBuR8cACVXXhgRyjA1S7ldk=
+			eor92Z3+2w1MP9gzpMmnPGyC0ymaoj72oF4ERVLarxc=
 			</data>
 		</dict>
 		<key>Resources/Scripts/main.scpt</key>

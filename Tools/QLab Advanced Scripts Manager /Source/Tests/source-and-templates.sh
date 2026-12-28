@@ -51,7 +51,7 @@ test ! -e "$td/Invalid.qlab5template"
 cmp "$repo/Templates/Example_Free.qlab5" "$td/Example_Free.qlab5template"
 echo custom > "$td/Example.qlab5template"
 plutil -replace cueLists -string updated "$repo/Templates/Example_Free.qlab5"
-test -f "$td/audio/Frog.aiff"
+test ! -e "$td/audio"
 echo 'local' > "$td/Example.qlab5"
 fixture "$repo/Templates/New.qlab5" extra
 run download local master "$repo/Scripts/"

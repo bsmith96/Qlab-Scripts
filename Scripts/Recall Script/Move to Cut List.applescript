@@ -1,10 +1,13 @@
-global EDIT_ONLY
-global TARGET_LIST_NAME, COLOR_NAME
+--------------------------------------------------------------------------------
+-- Global Define - for Move to "Cut List"
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
+global TARGET_LIST_NAME, COLOR_NAME
 set TARGET_LIST_NAME to "Cut List"
 --set COLOR_NAME to "red"
-
 
 --------------------------------------------------------------------------------
 -- Inicializa as Utilities
@@ -28,11 +31,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.move-to-cut-list"
-property SCRIPT_VERSION : "5"
+property SCRIPT_VERSION : "6.7"
 property SCRIPT_DESCRIPTION : "Moves selected cues to the cut list and disables their triggers."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Move-to-Cut-List"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.16.0+, Move to Cut List.scpt"

@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "1.10.0"
+property SCRIPT_VERSION : "1.10.1"
 property SCRIPT_DESCRIPTION : "Trims selected audio and video cues using the first audio track with adaptive or manual thresholds."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Mic Pool (adapted by Antonio Nunes)"
@@ -56,7 +56,7 @@ tell application id "com.figure53.QLab.5" to tell QS_WORKSPACE
 		if q type of pickedCue is in {"Audio", "Video"} then set mediaCount to mediaCount + 1
 	end repeat
 	if mediaCount is 0 then return
-	display dialog ("Analyze " & mediaCount & " audio/video cues? Lower the monitoring level first. Playback may be loud.") with title "Trim Audio Silence" buttons {"Cancel", "Analyze"} default button "Cancel" cancel button "Cancel" with icon caution
+	display dialog ("Analyze " & mediaCount & " audio/video cues? Lower the monitoring level first. Playback may be loud.") with title "Trim Audio Silence" buttons {"Cancel", "Analyse"} default button "Analyse" cancel button "Cancel" with icon caution
 	if not (QS_LIBRARY's isWorkspaceFrontmost(QS_CONTEXT)) then return
 end tell
 set issues to {}

@@ -1,16 +1,16 @@
 --------------------------------------------------------------------------------
--- Set Color
+-- Global Define - Set Color
 --------------------------------------------------------------------------------
---set EXTENDED_COLORS to false
+global SHOW_NOTIFICATIONS, EDIT_ONLY
+set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
+global EXTENDED_COLORS
+--set EXTENDED_COLORS to false
 
 --------------------------------------------------------------------------------
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
-global EDIT_ONLY
-global EXTENDED_COLORS
---set EDIT_ONLY to true -- Run only in Edit mode
-
 set utils to my loadQLabUtilities()
 utils's runRecall("Cue:Inspector:Basics:Set Color.scpt")
 
@@ -30,11 +30,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.set-color"
-property SCRIPT_VERSION : "2.1"
+property SCRIPT_VERSION : "2.1.2"
 property SCRIPT_DESCRIPTION : "Applies a selected color to cues or cue lists."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Set-Color"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Set Color.scpt"

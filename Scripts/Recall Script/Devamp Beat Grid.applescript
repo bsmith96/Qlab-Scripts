@@ -1,15 +1,13 @@
-property SCRIPT_ID : "qlab.recall.devamp-beat-grid"
-property SCRIPT_VERSION : "1.0.0"
-property SCRIPT_DESCRIPTION : "Adds slice markers at fixed beat intervals."
-property SEPARATE_PROCESS : false
-property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
-property QLAB_COMPATIBILITY : "5"
-property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.15.1+, Devamp Beat Grid.scpt"
+--------------------------------------------------------------------------------
+--  Global Define - Devamp Beat Grid
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
+set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
-global EDIT_ONLY
-set EDIT_ONLY to true
+--------------------------------------------------------------------------------
+-- Inicializa as Utilities
+--------------------------------------------------------------------------------
 set utils to my loadQLabUtilities()
 utils's runRecall("Tools:Devamp Beat Grid.scpt")
 
@@ -24,3 +22,16 @@ on loadQLabUtilities()
 	if not (lib's requireLibraryVersion("1.15.1")) then error "Utilities 1.15.1 required"
 	return lib
 end loadQLabUtilities
+
+--------------------------------------------------------------------------------
+-- Script metadata
+--------------------------------------------------------------------------------
+property SCRIPT_ID : "qlab.recall.devamp-beat-grid"
+property SCRIPT_VERSION : "1.0.2"
+property SCRIPT_DESCRIPTION : "Adds slice markers at fixed beat intervals."
+property SEPARATE_PROCESS : false
+property SCRIPT_AUTHOR : "Antonio Nunes"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Devamp-Beat-Grid"
+property QLAB_COMPATIBILITY : "5"
+property REQUIRES_PERMISSIONS : "Automation (QLab)"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.15.1+, Devamp Beat Grid.scpt"

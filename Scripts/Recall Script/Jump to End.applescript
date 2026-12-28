@@ -1,12 +1,14 @@
 --------------------------------------------------------------------------------
+-- Global Define - Jump to End
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
+--set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
+
+--------------------------------------------------------------------------------
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
-global EDIT_ONLY
---set EDIT_ONLY to true -- Run only in Edit mode
-
 set utils to my loadQLabUtilities()
-
-
 utils's runRecall("View:Jump to End.scpt")
 
 on loadQLabUtilities()
@@ -25,11 +27,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.jump-to-end"
-property SCRIPT_VERSION : "1.0"
+property SCRIPT_VERSION : "1.0.2"
 property SCRIPT_DESCRIPTION : "Starts the selected cue near its end."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Jump-to-End"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Jump to End.scpt"

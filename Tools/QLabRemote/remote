@@ -1,0 +1,10 @@
+#!/bin/zsh
+cd "${0:A:h}/Engine" || exit 1
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+if [[ "$1" == patches ]]; then
+    exec python3 -B -c 'from consulta import ask; import json,sys; print(json.dumps(ask("/workspace/"+sys.argv[1]+"/settings/audio/patchList")["data"]))' "$2"
+fi
+if [[ "$1" == select ]]; then exec python3 -B select_workspace.py "$2"; fi
+if [[ "$1" == workspaces ]]; then shift; exec python3 -B workspace.py "$@"; fi
+if [[ "$1" == copy ]]; then exec python3 -B snapshot.py "$2"; fi
+exec python3 -B engine.py "$@"

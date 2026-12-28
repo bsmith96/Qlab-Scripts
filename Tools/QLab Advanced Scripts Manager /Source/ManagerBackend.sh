@@ -80,6 +80,7 @@ prepare_templates(){
  for f in "$source/../Templates/"*".qlab$major"; do
   [[ -f "$f" && ! -L "$f" ]] || continue
   name="${f##*/}"; safe "$name"
+  [[ "$name" != *_dev.qlab[345] ]] || continue
   if [[ "$major" == 5 ]]; then
    if ! valid_workspace5 "$f"; then emit WARNING Installation "Skipped invalid QLab 5 workspace: $name"; continue; fi
    name="${name}template"
@@ -88,14 +89,6 @@ prepare_templates(){
   cmp -s "$f" "$plan/templates/$name" || die "Template copy failed: $name"
  done
  for f in "$plan/templates/"*"$ext"; do
-  [[ -f "$f" ]] || continue
-  if grep -aq 'Frog.aiff' "$f" && [[ -f "$source/../Templates/audio/Frog.aiff" ]]; then
-   mkdir -p "$plan/templates/audio"
-   ditto "$source/../Templates/audio/Frog.aiff" "$plan/templates/audio/Frog.aiff"
-   break
-  fi
- done
- for f in "$plan/templates/"*"$ext" "$plan/templates/audio/Frog.aiff"; do
   [[ -f "$f" ]] || continue
   rel="${f#"$plan/templates/"}"; safe "$rel"; h="$(sha "$f")"
   dest="$templates/$rel"; status=NEW; before=-; oldhash=-
@@ -125,7 +118,7 @@ apply_templates(){
  while IFS=$'\t' read -r status rel h before oldhash; do
   case "$status" in NEW|UPDATE|UNCHANGED) ;; *) continue;; esac
   safe "$rel"
-  case "$rel" in audio/Frog.aiff) ;; */*) die "Unexpected template path.";; *.qlab[34]|*.qlab5template) ;; *) die "Unexpected template format. Prepare again.";; esac
+  case "$rel" in */*) die "Unexpected template path.";; *.qlab[34]|*.qlab5template) ;; *) die "Unexpected template format. Prepare again.";; esac
   dest="$templates/$rel"
   [[ ! -L "$templates" && ! -L "$(dirname "$dest")" ]] || die "Linked template directory refused."
   [[ -f "$plan/templates/$rel" && ! -L "$plan/templates/$rel" && "$(sha "$plan/templates/$rel")" == "$h" ]] || die "Staged template changed. Prepare again."
@@ -182,7 +175,8 @@ stage_folder(){
   if [[ "$kind" == recall && "$f" != *.applescript && "$f" != *.scpt ]]; then continue; fi
   if [[ "$kind" == recall ]]; then dest="Recall Script/$rel"
   elif [[ "$f" == *.applescript ]]; then dest="${rel%.applescript}.scpt"
-  elif [[ "$kind" == common && "$rel" == MediaTools.py ]]; then dest="$rel"
+  elif [[ "$kind" == common && "$rel" == ShowCuePicker.swift ]]; then dest=ShowCuePicker
+  elif [[ "$kind" == common && ( "$rel" == MediaTools.py || "$rel" == ShowControl.py ) ]]; then dest="$rel"
   elif [[ "$f" == *.scpt || "$f" == *.app || "$f" == */r128x-cli ]]; then dest="$rel"
   elif [[ "$kind" == version && "$major" == 5 && ( "$rel" == Tools/exp-engine.pl || "$rel" == Tools/exp-monitor.pl ) ]]; then dest="$rel"
   else continue; fi
@@ -197,6 +191,10 @@ stage_folder(){
   if [[ "$h" == "$oldsource" && -e "$root/$dest" && "$(hash "$root/$dest")" == "$oldhash" ]]; then
    ditto "$root/$dest" "$plan/tree/$dest"
    printf '%s\tREUSED\n' "$dest" >> "$plan/results.tsv"
+  elif [[ "$kind" == common && "$rel" == ShowCuePicker.swift ]]; then
+   /usr/bin/swiftc -O "$f" -o "$plan/tree/$dest" >> "$plan/build.log" 2>&1 || die "ShowCuePicker build failed. Check the compiler log."
+   chmod 700 "$plan/tree/$dest"
+   printf '%s\tCOMPILED\n' "$dest" >> "$plan/results.tsv"
   elif [[ "$kind" != recall && "$f" == *.applescript ]]; then
    printf 'Compiling: %s\n' "$sourceRel" | tee -a "$plan/build.log" | emit_stream INFO Compilation
    compilerLog="$(mktemp "$plan/compiler.XXXXXX")"
@@ -239,23 +237,31 @@ stage_folder(){
 logger_files=(session_notes.py control.py timing.py logger.py event_writer.py recovery.py wire.py report.html midi.swift project.py marker.c OpenProject.applescript exports.json)
 logger_rel="V5/Tools/Show Logger Runtime"
 snapshot_logger(){
- local src=$1 target=$2 f
+ local src=$1 target=$2 f dir
  [[ -d "$src" && ! -L "$src" ]] || die "Show Logger runtime source missing; choose the complete repository."
  mkdir -p "$target"
  for f in "${logger_files[@]}"; do
-  [[ -f "$src/$f" && ! -L "$src/$f" ]] || die "Show Logger runtime dependency missing: $f"
-  ditto "$src/$f" "$target/$f"
+  dir="$src"
+  if [[ -d "$src/Engine" ]]; then
+   case "$f" in
+    *.swift|*.c|*.applescript) dir="$src/Native";;
+    *.html) dir="$src/Web";;
+    *) dir="$src/Engine";;
+   esac
+  fi
+  [[ -d "$dir" && ! -L "$dir" && -f "$dir/$f" && ! -L "$dir/$f" ]] || die "Show Logger runtime dependency missing: $f"
+  ditto "$dir/$f" "$target/$f"
  done
 }
 stage_logger(){
  local src="$source/../Show Logger Runtime Source" stage="$plan/tree/$logger_rel" h old p oldsource oldhash f app log
  [[ "$major" == 5 && -f "$source/V5/Tools/Show Logger.applescript" ]] || return 0
- [[ -d "$src" ]] || die "Show Logger runtime source missing; download the complete repository again."
+ [[ -d "$src" ]] || die "Show Logger missing from this snapshot. Check Tools/QLabLogger in the repository, then choose Install / Update again."
  [[ -f "$plan/tree/V5/Tools/Show Logger.scpt" ]] || die "Show Logger action could not compile; runtime update not prepared."
  grep -Fq 'resolveLoggerRuntime' "$source/V5/Tools/Show Logger.applescript" || die "This Show Logger source predates managed runtime support. Choose a compatible source."
  no_links "$src"
  h="$(hash "$src")"
- printf '%s\t%s\n' "$logger_rel" 'Tools/Show Logger' >> "$plan/seen.tsv"
+ printf '%s\t%s\n' "$logger_rel" 'Tools/QLabLogger' >> "$plan/seen.tsv"
  old="$(lookup "$logger_rel" "$plan/old.tsv")"
  if [[ -n "$old" ]]; then IFS=$'\t' read -r p oldsource oldhash <<< "$old"; else oldsource=-; oldhash=-; fi
  mkdir -p "$(dirname "$stage")"
@@ -386,10 +392,26 @@ case "$action" in
   mkdir "$tmp/Scripts"
   /usr/bin/rsync -a --exclude='QLabExchange/' --exclude='QLab Advanced Scripts Manager*' --exclude='Templates/' --exclude='.git/' --exclude='Download and compile script.*' --exclude='Import scripts as cues or linked.*' "$src/" "$tmp/Scripts/"
   no_links "$tmp/Scripts"
+  shared="$(dirname "$src")/Tools/Shared"
+  if [[ -d "$shared" ]]; then
+   [[ ! -L "$shared" && ! -L "$(dirname "$shared")" ]] || die "Shared dependency folders must not be links."
+   if [[ -f "$shared/ShowCuePicker.swift" && ! -L "$shared/ShowCuePicker.swift" ]]; then
+    cp "$shared/ShowCuePicker.swift" "$tmp/Scripts/ShowCuePicker.swift"
+   elif grep -qs 'pickShowCues(' "$src/Applescript Utilities.applescript"; then
+    die "Missing Tools/Shared/ShowCuePicker.swift. Choose the complete repository."
+   fi
+   for helper in MediaTools.py ShowControl.py; do
+    [[ -f "$shared/$helper" && ! -L "$shared/$helper" ]] || die "Missing or invalid Tools/Shared/$helper"
+    cp "$shared/$helper" "$tmp/Scripts/$helper"
+   done
+  fi
   if [[ -f "$src/V5/Tools/Show Logger.applescript" ]]; then
-   loggerSource="$(dirname "$src")/Tools/Show Logger"
+   toolsDir="$(dirname "$src")/Tools"
+   loggerSource="$toolsDir/QLabLogger"
+   if [[ ! -e "$loggerSource" && ! -L "$loggerSource" ]]; then loggerSource="$toolsDir/Show Logger"; fi
+   [[ ! -L "$toolsDir" && ! -L "$loggerSource" ]] || die "Show Logger source folders must not be links."
    if [[ -d "$loggerSource" && ! -L "$loggerSource" ]]; then snapshot_logger "$loggerSource" "$tmp/Show Logger Runtime Source"
-   else emit WARNING Dependencies "Show Logger runtime not in source; QLab 5 preparation will require the full repository."; fi
+   else emit WARNING Dependencies "Missing Tools/QLabLogger (formerly Tools/Show Logger). Choose the full repository for QLab 5."; fi
   fi
   templateSource="$(dirname "$src")/Templates"
   if [[ -d "$templateSource" && ! -L "$templateSource" ]]; then
@@ -398,9 +420,6 @@ case "$action" in
     [[ -f "$f" && ! -L "$f" ]] || continue
     valid "$f"; ditto "$f" "$tmp/Templates/${f##*/}"
    done
-   if [[ ! -L "$templateSource/audio" && -f "$templateSource/audio/Frog.aiff" && ! -L "$templateSource/audio/Frog.aiff" ]]; then
-    mkdir "$tmp/Templates/audio"; ditto "$templateSource/audio/Frog.aiff" "$tmp/Templates/audio/Frog.aiff"
-   fi
   fi
   echo "$revision" > "$tmp/revision"; echo "$tmp" > "$state/source-current.tmp"; mv "$state/source-current.tmp" "$state/source-current"; rm -f "$state/plan-current"
   emit SUCCESS "$log_category" "Source ready: $origin"

@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "1.4.1"
+property SCRIPT_VERSION : "1.4.2"
 property SCRIPT_DESCRIPTION : "Adjusts timing, loops, playback rate and pitch for selected cues."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+"
 
 -- Previous macOS annotation: "10.14.6+"
 -- Previous QLab annotation: "4.7+"
@@ -25,6 +25,8 @@ set QS_LIBRARY to modeUtils
 set QS_CONTEXT to modeUtils's beginExecution(5, true, false)
 if QS_CONTEXT is missing value then return
 set QS_WORKSPACE to item 3 of QS_CONTEXT
+global LOOP_INFINITE, PLAY_COUNT, RATE_VALUE, PRESERVE_PITCH, USE_INTEGRATED_FADE, LOCK_FADE_TO_START_END
+QS_LIBRARY's initTimeLoopsConfig()
 
 try
 	set utils to modeUtils
@@ -36,12 +38,6 @@ if CUE_PROPERTY is missing value then set CUE_PROPERTY to "loop"
 if RELATIVE_MODE is missing value then set RELATIVE_MODE to true
 
 -- Valores fixos quando não estiver em modo relativo
-property LOOP_INFINITE : true
-property PLAY_COUNT : 1
-property RATE_VALUE : 1.0
-property PRESERVE_PITCH : true
-property USE_INTEGRATED_FADE : false
-property LOCK_FADE_TO_START_END : false
 
 --------------------------------------------------------------------------------
 -- 🚀 Main Logic
@@ -133,7 +129,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.11.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -143,6 +139,6 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.11.0")) then error "Utilities 1.11.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities

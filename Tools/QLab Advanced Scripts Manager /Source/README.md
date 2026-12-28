@@ -32,7 +32,7 @@ Em Overview, use Install / Update para revisar a biblioteca e os templates. O QL
 
 ### Templates do QLab 5
 
-Mantenha as workspaces editáveis .qlab5 diretamente em Templates. O Manager verifica o arquivo e prepara uma cópia idêntica com a extensão .qlab5template em ~/Library/Application Support/QLab/Templates/. A instalação inclui audio/Frog.aiff quando referenciado. O QLab pode listar a pasta audio entre os itens inválidos. Backups e subpastas de projetos ficam de fora. QLab 3 e 4 mantêm as extensões anteriores.
+Mantenha as workspaces editáveis .qlab5 diretamente em Templates. O Manager verifica o arquivo e prepara uma cópia idêntica com a extensão .qlab5template em ~/Library/Application Support/QLab/Templates/. O template Default v5 usa /System/Library/Sounds/Frog.aiff do macOS. O Manager não copia mídias locais. Backups e subpastas de projetos ficam de fora. QLab 3 e 4 mantêm as extensões anteriores.
 
 - NEW instala um template ausente. UNCHANGED indica conteúdo idêntico.
 - UPDATE substitui após aprovação apenas a cópia que ainda corresponde à última instalada pelo Manager. PRESERVE mantém os documentos locais modificados ou de origem desconhecida.

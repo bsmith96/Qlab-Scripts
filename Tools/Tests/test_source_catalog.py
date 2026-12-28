@@ -11,8 +11,7 @@ class SourceCatalog(unittest.TestCase):
         recalls = list((SCRIPTS / "Recall Script").glob("*.applescript"))
         self.assertTrue(recalls)
         ids = {}
-        direct = {"Cue Expiration Stop", "Cue Expiration Status",
-                  "Import scripts as cues or linked"}
+        direct = {"Import scripts as cues or linked"}
         for path in recalls:
             with self.subTest(recall=path.name):
                 text = path.read_text(encoding="utf-8")
@@ -20,7 +19,7 @@ class SourceCatalog(unittest.TestCase):
                 self.assertEqual(len(keys), 1)
                 self.assertNotIn(keys[0], ids, ids.get(keys[0]))
                 ids[keys[0]] = path
-                targets = re.findall(r'(?im)^[ \t]*(?!--)[^\n]*?runRecall\("([^"]+)"', text)
+                targets = re.findall(r'(?im)^[ \t]*(?!--)[^\n]*?runRecall(?:ForWorkspace|ForVersion|WithAlert)?\("([^"]+)"', text)
                 if path.stem not in direct:
                     self.assertTrue(targets)
                 for target in targets:
@@ -51,3 +50,30 @@ if my headingPlan("section") is not {true, true} then error "section"
 if my headingPlan(missing value) is not {true, true} then error "missing"
 """
         subprocess.run(["osascript", "-"], input=handler + checks, text=True, check=True)
+
+
+class RecallHelp(unittest.TestCase):
+    def test_wiki_links_and_process_defaults(self):
+        recalls = list((SCRIPTS / 'Recall Script').glob('*.applescript'))
+        nudges = list((SCRIPTS.parent / 'Tools/Workspace Scripts/Locais').glob('Nudge*.applescript'))
+        self.assertEqual(len(nudges), 4)
+        pages = {'Trim Audio Silence': 'Trim-Audio-Silence', 'Media Convert': 'Media-Convert',
+                 'Renumber Select Cues': 'Renumber-select-cues', 'Create Line Check Cues': 'Create-Line-Check-Cues',
+                 'Move to Cut List': 'Move-to-Cut-List', 'Re-Target Files': 'Re-Target-Files'}
+        for p in recalls + nudges:
+            with self.subTest(script=p.stem):
+                source = p.read_text()
+                urls = re.findall(r'(?m)^property URL : "([^"]+)"', source)
+                self.assertEqual(len(urls), 1)
+                prefix = 'https://github.com/antoniondc/Qlab-Scripts/wiki/'
+                self.assertRegex(urls[0], '^' + re.escape(prefix) + r'[a-zA-Z0-9-]+$')
+                page = pages.get(p.stem)
+                for family, slug in [('Add Cue', 'Add-Cue'), ('Set level', 'Set-Level'),
+                                     ('Navigate', 'Navigate-Cues'), ('Nudge', 'Nudge')]:
+                    if p.stem.startswith(family):
+                        page = slug
+                if page:
+                    self.assertEqual(urls[0], prefix + page)
+                    flag = p.stem in ('Set level delta', 'Set level +0 Absolute')
+                    self.assertEqual(re.findall(r'(?m)^property SEPARATE_PROCESS : (true|false)$', source),
+                                     [str(flag).lower()])

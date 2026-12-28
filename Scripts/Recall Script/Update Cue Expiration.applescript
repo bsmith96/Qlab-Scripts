@@ -1,15 +1,18 @@
 --------------------------------------------------------------------------------
+-- Global Define - Update Cue Expiration
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
+set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
+
+global EXP_MOVE_PLAYHEAD, TARGET_LIST_NAME
+set EXP_MOVE_PLAYHEAD to true
+set TARGET_LIST_NAME to "Script Files"
+
+--------------------------------------------------------------------------------
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
-global EXP_MOVE_PLAYHEAD
-set EXP_MOVE_PLAYHEAD to true
-global EDIT_ONLY, TARGET_LIST_NAME
-set TARGET_LIST_NAME to "Script Files"
-set EDIT_ONLY to true -- Run only in Edit mode
-
 set utils to my loadQLabUtilities()
-
-
 utils's runRecall("Tools:Update Cue Expiration.scpt")
 
 on loadQLabUtilities()
@@ -25,14 +28,14 @@ on loadQLabUtilities()
 end loadQLabUtilities
 
 --------------------------------------------------------------------------------
-
+-- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.update-cue-expiration"
-property SCRIPT_VERSION : "1.4.0"
+property SCRIPT_VERSION : "1.4.2"
 property SCRIPT_DESCRIPTION : "Indexes cues marked EXP:: TRUE and their targets in the EXP.CONFIG Memo."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Cue-Expiration"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+, Update Cue Expiration.scpt"

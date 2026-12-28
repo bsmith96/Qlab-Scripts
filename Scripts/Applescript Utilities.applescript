@@ -6,7 +6,7 @@ use scripting additions
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "1.16.0"
+property SCRIPT_VERSION : "1.23.0"
 property SCRIPT_DESCRIPTION : "Provides shared configuration, QLab version detection, metadata parsing and cue utilities."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Ben Smith (improved by Antonio Nunes)"
@@ -36,6 +36,14 @@ global FADE_DURATION, FADE_MODE, FADE_STOP_TARGET, FADE_POPUP
 
 global FORBIDDEN_EXTENSIONS, NORMALIZE_TO_LOWER, REMOVE_DOUBLE_SPACES, REMOVE_LEADING_NUMBERS, ADD_PREFIX_SUFFIX, APPLY_TO
 
+global LEVEL_SCOPE, PATCH_NAME
+global GROUP_POPUP
+global RETARGET_MODE, RETARGET_SCOPE
+global SHOW_MODE_CHECK
+global TARGET_CUE_NUMBER, AUTO_START, PLAY_COUNT, FORCE_INFINITE_LOOP
+global GROUP_CUE_NUMBER, OVERLAP_SECONDS, SHUFFLE_ENABLED, AUTO_START_GROUP, AVOID_SAME_ORDER
+global SHOW_NOTIFICATION, LOG_DETAILS
+global LOOP_INFINITE, RATE_VALUE, PRESERVE_PITCH, USE_INTEGRATED_FADE, LOCK_FADE_TO_START_END
 global REFERENCE_LEVEL
 
 global LEVEL_MATRIX_LIST, LEVEL_DB, RELATIVE_MODE, LEVEL_POPUP
@@ -62,10 +70,11 @@ global SOUNDCHECK_MODE, LINE_CHECK_POPUP, FOLLOW_WAIT
 
 global HEADING_POSITION, MEMO_AUTO_CONTINUE, SECTION_NAME
 
-global TEMPLATE_LIST_NAME, ROUTING_MODE, AUTO_ADAPT_ROUTING, MONO_ROUTING_MODE, PRESERVE_INPUT_LEVELS, COPY_GANGS
-global TEMPLATE_GROUP_NAME, TEMPLATE_NAME, TEMPLATE_POPUP
+global ROUTING_MODE, AUTO_ADAPT_ROUTING, MONO_ROUTING_MODE, PRESERVE_INPUT_LEVELS, COPY_GANGS
+global TEMPLATE_GROUP_NAME, TEMPLATE_POPUP
 global STARTUP_MODE, STARTUP_QNUMBER, STARTUP_CONFIG_NUMBER, STARTUP_LIST_NAME, STARTUP_INTERVAL, STARTUP_SHOW_ERRORS
-global SHOW_SEL_MODE, RUN_MODE_DEFAULT
+global FOCUS_DIALOGS
+global SHOW_SEL_MODE, RUN_MODE_DEFAULT, SHOW_CUE_INPUT_MODE, SHOW_EXCLUDED_LISTS
 
 
 --------------------------------------------------------------------------------
@@ -422,6 +431,31 @@ on finishDispatch(actionKey)
 	end try
 end finishDispatch
 
+-- A bound cue may belong to a background workspace. Never fall back on lookup failure.
+on runRecallForWorkspace(relativeSubPath, majorVersion, wsID)
+	if wsID is "" or wsID is missing value then return my runRecall(relativeSubPath)
+	set appID to my qlabIdentifier(majorVersion)
+	set wsRef to my getWorkspaceByID(appID, wsID)
+	set ctx to {appID, wsID, wsRef}
+	set libraryMajor to majorVersion
+	set targetScript to my getScriptFromLibrary(relativeSubPath)
+	if not my validateWorkspaceContext(ctx) then error "Workspace closed"
+	return my runLinked(targetScript, ctx)
+end runRecallForWorkspace
+
+on runRecallForVersion(relativeSubPath, majorVersion, toolName)
+	if my qlabIdentifier(missing value) is not my qlabIdentifier(majorVersion) then error toolName & " requires QLab " & majorVersion & "."
+	return my runRecall(relativeSubPath)
+end runRecallForVersion
+
+on runRecallWithAlert(relativeSubPath, toolName)
+	try
+		return my runRecall(relativeSubPath)
+	on error errMsg number errNum
+		if errNum is not -128 then my showAlert(toolName & " - Recall", {uiDetail:errMsg})
+	end try
+end runRecallWithAlert
+
 on runRecall(relativeSubPath)
 	if relativeSubPath is "Cue:Inspector:Audio Level:Audio Convert.scpt" then set relativeSubPath to "Cue:Inspector:Audio Level:Media Convert.scpt"
 	if relativeSubPath is "Cue:Inspector:Audio Level:Route cues to template.scpt" then set relativeSubPath to "Cue:Inspector:Audio Level:Apply Cue Template.scpt"
@@ -471,6 +505,7 @@ on workspaceDefault(fieldName, fallbackValue)
 	if supplied is missing value then return fallbackValue
 	if class of supplied is class of fallbackValue then return supplied
 	if (class of supplied is integer or class of supplied is real) and (class of fallbackValue is integer or class of fallbackValue is real) then return supplied
+	if fieldName is "FADE_INTENSITY" and (class of supplied is integer or class of supplied is real) then return supplied
 	if fieldName is "FOLLOW_WAIT" and supplied is "" then return supplied
 	error "Invalid workspace default for " & fieldName
 end workspaceDefault
@@ -546,14 +581,33 @@ on initShowSelectionConfig()
 	on error
 		set RUN_MODE_DEFAULT to my workspaceDefault("RUN_MODE_DEFAULT", "PROMPT")
 	end try
+	try
+		get SHOW_CUE_INPUT_MODE
+	on error
+		set SHOW_CUE_INPUT_MODE to my workspaceDefault("SHOW_CUE_INPUT_MODE", "PROMPT")
+	end try
+	try
+		get SHOW_EXCLUDED_LISTS
+	on error
+		set SHOW_EXCLUDED_LISTS to my workspaceDefault("SHOW_EXCLUDED_LISTS", {"Script Cart", "Script File", "Script Files", "Cut List"})
+	end try
 end initShowSelectionConfig
 
-on initCueConfig()
+on initNotifications()
 	try
 		get SHOW_NOTIFICATIONS
 	on error
 		set SHOW_NOTIFICATIONS to my workspaceDefault("SHOW_NOTIFICATIONS", true)
 	end try
+end initNotifications
+
+on initCueConfig()
+	try
+		get GROUP_POPUP
+	on error
+		set GROUP_POPUP to my workspaceDefault("GROUP_POPUP", false)
+	end try
+	my initNotifications()
 	try
 		get SKIP_IF_DISARMED
 	on error
@@ -665,15 +719,19 @@ on initFadeConfig()
 	try
 		set FADE_INTENSITY to FADE_INTENSITY
 	on error
-		set FADE_INTENSITY to missing value
+		set FADE_INTENSITY to my workspaceDefault("FADE_INTENSITY", missing value)
 	end try
 end initFadeConfig
 
 on initNamingConfig()
+	my initNamingFor("q number")
+end initNamingConfig
+
+on initNamingFor(defaultField)
 	try
 		set FORBIDDEN_EXTENSIONS to FORBIDDEN_EXTENSIONS
 	on error
-		set FORBIDDEN_EXTENSIONS to my workspaceDefault("FORBIDDEN_EXTENSIONS", {".aaf", ".mp4", ".mov"})
+		set FORBIDDEN_EXTENSIONS to my workspaceDefault("FORBIDDEN_EXTENSIONS", {".aaf", ".mp3", ".wav", ".mp4", ".mov"})
 	end try
 	try
 		set NORMALIZE_TO_LOWER to NORMALIZE_TO_LOWER
@@ -698,11 +756,148 @@ on initNamingConfig()
 	try
 		set APPLY_TO to APPLY_TO
 	on error
-		set APPLY_TO to my workspaceDefault("APPLY_TO", "q number")
+		set APPLY_TO to my workspaceDefault("APPLY_TO", defaultField)
 	end try
-end initNamingConfig
+end initNamingFor
+
+on initRetargetConfig()
+	try
+		get RETARGET_MODE
+	on error
+		set RETARGET_MODE to my workspaceDefault("RETARGET_MODE", "ASK")
+	end try
+	try
+		get RETARGET_SCOPE
+	on error
+		set RETARGET_SCOPE to my workspaceDefault("RETARGET_SCOPE", "SELECTED")
+	end try
+end initRetargetConfig
+
+on initShowModeConfig()
+	try
+		get SHOW_MODE_CHECK
+	on error
+		set SHOW_MODE_CHECK to my workspaceDefault("SHOW_MODE_CHECK", true)
+	end try
+end initShowModeConfig
+
+on initLoopConfig()
+	try
+		get TARGET_CUE_NUMBER
+	on error
+		set TARGET_CUE_NUMBER to my workspaceDefault("TARGET_CUE_NUMBER", "AMB006")
+	end try
+	try
+		get AUTO_START
+	on error
+		set AUTO_START to my workspaceDefault("AUTO_START", true)
+	end try
+	try
+		get PLAY_COUNT
+	on error
+		set PLAY_COUNT to my workspaceDefault("PLAY_COUNT", 1)
+	end try
+	try
+		get FORCE_INFINITE_LOOP
+	on error
+		set FORCE_INFINITE_LOOP to my workspaceDefault("FORCE_INFINITE_LOOP", false)
+	end try
+end initLoopConfig
+
+on initRandomRepeatConfig()
+	try
+		get TARGET_CUE_NUMBER
+	on error
+		set TARGET_CUE_NUMBER to my workspaceDefault("TARGET_CUE_NUMBER", "AMB999")
+	end try
+end initRandomRepeatConfig
+
+on initShuffleConfig()
+	try
+		get GROUP_CUE_NUMBER
+	on error
+		set GROUP_CUE_NUMBER to my workspaceDefault("GROUP_CUE_NUMBER", "FOLD001")
+	end try
+	try
+		get OVERLAP_SECONDS
+	on error
+		set OVERLAP_SECONDS to my workspaceDefault("OVERLAP_SECONDS", -1)
+	end try
+	try
+		get SHUFFLE_ENABLED
+	on error
+		set SHUFFLE_ENABLED to my workspaceDefault("SHUFFLE_ENABLED", true)
+	end try
+	try
+		get AUTO_START_GROUP
+	on error
+		set AUTO_START_GROUP to my workspaceDefault("AUTO_START_GROUP", true)
+	end try
+	try
+		get AVOID_SAME_ORDER
+	on error
+		set AVOID_SAME_ORDER to my workspaceDefault("AVOID_SAME_ORDER", true)
+	end try
+end initShuffleConfig
+
+on initUndoGoConfig()
+	try
+		get SHOW_NOTIFICATION
+	on error
+		set SHOW_NOTIFICATION to my workspaceDefault("SHOW_NOTIFICATION", false)
+	end try
+	try
+		get LOG_DETAILS
+	on error
+		set LOG_DETAILS to my workspaceDefault("LOG_DETAILS", false)
+	end try
+end initUndoGoConfig
+
+on initTimeLoopsConfig()
+	try
+		get LOOP_INFINITE
+	on error
+		set LOOP_INFINITE to my workspaceDefault("LOOP_INFINITE", true)
+	end try
+	try
+		get PLAY_COUNT
+	on error
+		set PLAY_COUNT to my workspaceDefault("PLAY_COUNT", 1)
+	end try
+	try
+		get RATE_VALUE
+	on error
+		set RATE_VALUE to my workspaceDefault("RATE_VALUE", 1.0)
+	end try
+	try
+		get PRESERVE_PITCH
+	on error
+		set PRESERVE_PITCH to my workspaceDefault("PRESERVE_PITCH", true)
+	end try
+	try
+		get USE_INTEGRATED_FADE
+	on error
+		set USE_INTEGRATED_FADE to my workspaceDefault("USE_INTEGRATED_FADE", false)
+	end try
+	try
+		get LOCK_FADE_TO_START_END
+	on error
+		set LOCK_FADE_TO_START_END to my workspaceDefault("LOCK_FADE_TO_START_END", false)
+	end try
+end initTimeLoopsConfig
 
 on initLevelConfig()
+	try
+		get LEVEL_SCOPE
+	on error
+		set LEVEL_SCOPE to my workspaceDefault("LEVEL_SCOPE", "cue")
+	end try
+	try
+		get PATCH_NAME
+	on error
+		set PATCH_NAME to my workspaceDefault("PATCH_NAME", "")
+	end try
+	my initNotifications()
 	try
 		set REFERENCE_LEVEL to REFERENCE_LEVEL
 	on error
@@ -1002,7 +1197,9 @@ on initHeadingConfig()
 	try
 		set HEADING_POSITION to HEADING_POSITION
 	on error
-		set HEADING_POSITION to my workspaceDefault("HEADING_POSITION", "section")
+		set headingDefault to "section"
+		if (libraryMajor as text) is "4" then set headingDefault to "after"
+		set HEADING_POSITION to my workspaceDefault("HEADING_POSITION", headingDefault)
 	end try
 	try
 		set MEMO_AUTO_CONTINUE to MEMO_AUTO_CONTINUE
@@ -1017,11 +1214,6 @@ on initHeadingConfig()
 end initHeadingConfig
 
 on initTemplateConfig()
-	try
-		get TEMPLATE_LIST_NAME
-	on error
-		set TEMPLATE_LIST_NAME to my workspaceDefault("TEMPLATE_LIST_NAME", "Script Files")
-	end try
 	try
 		get ROUTING_MODE
 	on error
@@ -1051,11 +1243,6 @@ on initTemplateConfig()
 		set TEMPLATE_GROUP_NAME to TEMPLATE_GROUP_NAME
 	on error
 		set TEMPLATE_GROUP_NAME to my workspaceDefault("TEMPLATE_GROUP_NAME", "Routing templates")
-	end try
-	try
-		set TEMPLATE_NAME to TEMPLATE_NAME
-	on error
-		set TEMPLATE_NAME to my workspaceDefault("TEMPLATE_NAME", "")
 	end try
 	try
 		set TEMPLATE_POPUP to TEMPLATE_POPUP
@@ -1501,6 +1688,7 @@ on uiCaption(rawText, symbolText)
 end uiCaption
 
 on showNotification(bodyText, opts)
+	my initNotifications()
 	try
 		if SHOW_NOTIFICATIONS is false and bodyText does not start with "Error" and bodyText does not start with "Failed" and bodyText does not start with "Warning" then return
 	end try
@@ -1529,12 +1717,17 @@ on showDialog(bodyText, opts)
 	set iconID to uiIcon of cfg
 	set timeoutSec to uiTimeout of cfg
 	set msg to my uiCaption(bodyText, "💬")
-	if btns is missing value then return display dialog msg with title heading
+	if btns is missing value then
+		set btns to {"Cancel", "OK"}
+		set defBtn to "OK"
+		set cancelBtn to "Cancel"
+	end if
 	if class of btns is text then set btns to {btns}
 	if btns is {"OK"} and cancelBtn is missing value then
 		set btns to {"OK", "Cancel"}
 		set cancelBtn to "Cancel"
 	end if
+	my focusDialog(opts)
 	if timeoutSec is not missing value then
 		if iconID is missing value then
 			if cancelBtn is missing value then return display dialog msg with title heading buttons btns default button defBtn giving up after timeoutSec
@@ -1560,7 +1753,13 @@ on askInput(bodyText, opts)
 	set cancelBtn to my cancelButtonFor(btns, uiCancel of cfg)
 	set iconID to uiIcon of cfg
 	set msg to my uiCaption(bodyText, "✏️")
-	if btns is missing value then return display dialog msg with title heading default answer initialText buttons {"Cancel", "OK"} default button "OK" cancel button "Cancel"
+	if heading is "Performance Schedule" then set msg to bodyText
+	if btns is missing value then
+		set btns to {"Cancel", "OK"}
+		set defBtn to "OK"
+		set cancelBtn to "Cancel"
+	end if
+	my focusDialog(opts)
 	if iconID is missing value then
 		if cancelBtn is missing value then return display dialog msg with title heading default answer initialText buttons btns default button defBtn
 		return display dialog msg with title heading default answer initialText buttons btns default button defBtn cancel button cancelBtn
@@ -1570,6 +1769,7 @@ on askInput(bodyText, opts)
 end askInput
 
 on showAlert(bodyText, opts)
+	my focusDialog(opts)
 	set cfg to opts & {uiDetail:"", uiSeverity:"informational", uiButtons:{"OK"}, uiDefault:1, uiCancel:missing value, uiTimeout:missing value}
 	set detailText to uiDetail of cfg
 	set severityName to uiSeverity of cfg
@@ -1615,6 +1815,7 @@ on chooseItems(optionList, opts)
 	set heading to uiTitle of cfg
 	set promptText to my uiCaption(uiPrompt of cfg, "📋")
 	set initialItems to uiItems of cfg
+	my focusDialog(opts)
 	if initialItems is missing value then
 		set pickedItems to choose from list optionList with title heading with prompt promptText without multiple selections allowed
 	else
@@ -1662,6 +1863,65 @@ end uiLineFadeIn
 on uiLineAudioRequired()
 	return my showAlert("Selected cue must be Audio or Video for AUDIO mode", {uiTimeout:2})
 end uiLineAudioRequired
+
+on pickShowCues(rowData, controlText)
+	set helper to missing value
+	repeat with libraryRoot in {path to library folder from user domain, path to library folder from local domain}
+		try
+			set helper to ((libraryRoot as text) & "Script Libraries:Qlab:ShowCuePicker") as alias
+			exit repeat
+		end try
+	end repeat
+	if helper is missing value then error "Install ShowCuePicker with Manager or choose Enter Manually."
+	set tempName to do shell script "/usr/bin/mktemp /tmp/show-cues.XXXXXXXX"
+	try
+		-- Keep mktemp's private file and write UTF-8 directly by POSIX path.
+		set payload to (current application's NSString's stringWithString:rowData)'s dataUsingEncoding:(current application's NSUTF8StringEncoding)
+		set written to payload's writeToFile:tempName atomically:false
+		if not (written as boolean) then error "Could not write the Show Selection cue list."
+		-- Let Standard Additions finish dismissing its panel before the blocking picker call.
+		if (current application's NSThread's isMainThread()) as boolean then
+			set dismissalDeadline to current application's NSDate's dateWithTimeIntervalSinceNow:0.2
+			current application's NSRunLoop's mainRunLoop()'s runUntilDate:dismissalDeadline
+		end if
+		set picked to do shell script (quoted form of POSIX path of helper & " " & quoted form of tempName & " " & quoted form of controlText)
+	on error msg number n
+		do shell script "/bin/rm -f " & quoted form of tempName
+		error msg number n
+	end try
+	do shell script "/bin/rm -f " & quoted form of tempName
+	return picked
+end pickShowCues
+
+-- Opt in at the action entry point or override on one dialog.
+on initDialogFocus(defaultFocus)
+	try
+		get FOCUS_DIALOGS
+	on error
+		set FOCUS_DIALOGS to my workspaceDefault("FOCUS_DIALOGS", defaultFocus)
+	end try
+end initDialogFocus
+
+on wantsDialogFocus(opts)
+	set explicitFocus to missing value
+	try
+		set explicitFocus to uiFocus of opts
+	end try
+	if explicitFocus is not missing value then return explicitFocus is true
+	try
+		return FOCUS_DIALOGS is true
+	on error
+		return false
+	end try
+end wantsDialogFocus
+
+on focusDialog(opts)
+	if my wantsDialogFocus(opts) then
+		set hostApp to current application's NSApplication's sharedApplication()
+		if (current application's NSProcessInfo's processInfo()'s processName() as text) is "osascript" then hostApp's setActivationPolicy:1
+		hostApp's activateIgnoringOtherApps:true
+	end if
+end focusDialog
 
 on uiCastError(argErrMsg)
 	return my showAlert("Show Day & Cast Selector", {uiDetail:argErrMsg})
@@ -2295,3 +2555,19 @@ on mediaOperation(parameters)
 	end repeat
 	return do shell script cmd
 end mediaOperation
+
+on showOperation(parameters)
+	set helper to missing value
+	repeat with libraryRoot in {path to library folder from user domain, path to library folder from local domain}
+		try
+			set helper to ((libraryRoot as text) & "Script Libraries:Qlab:ShowControl.py") as alias
+			exit repeat
+		end try
+	end repeat
+	if helper is missing value then error "Install ShowControl.py with Manager."
+	set cmd to "export PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin; python3 -I " & quoted form of POSIX path of helper
+	repeat with arg in parameters
+		set cmd to cmd & " " & quoted form of (arg as text)
+	end repeat
+	return do shell script cmd
+end showOperation

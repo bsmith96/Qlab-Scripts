@@ -1,12 +1,14 @@
 --------------------------------------------------------------------------------
+-- Global Define - Skip Disarmed Cues
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
+--set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
+
+--------------------------------------------------------------------------------
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
-global EDIT_ONLY
---set EDIT_ONLY to true -- Run only in Edit mode
-
 set utils to my loadQLabUtilities()
-
-
 utils's runRecall("Cue:Inspector:Basics:Skip Disarmed Cues.scpt")
 
 on loadQLabUtilities()
@@ -25,11 +27,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.skip-disarmed-cues"
-property SCRIPT_VERSION : "1.5"
+property SCRIPT_VERSION : "1.5.2"
 property SCRIPT_DESCRIPTION : "Sends GO and advances past disarmed cues."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Mic Pool / Refactored by Antonio Nunes"
-property URL : "https://qlab.app/cookbook/"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Skip-Disarmed-Cues"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Skip Disarmed Cues.scpt"

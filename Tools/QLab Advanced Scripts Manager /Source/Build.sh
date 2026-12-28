@@ -14,6 +14,7 @@ PB=/usr/libexec/PlistBuddy
 "$PB" -c 'Add :CFBundleShortVersionString string 0.1.25' "$P" || "$PB" -c 'Set :CFBundleShortVersionString 0.1.25' "$P"
 "$PB" -c 'Add :CFBundleVersion string 26' "$P" || "$PB" -c 'Set :CFBundleVersion 26' "$P"
 "$PB" -c 'Set :OSAAppletStayOpen true' "$P" || "$PB" -c 'Add :OSAAppletStayOpen bool true' "$P"
+/bin/bash SetIcon.sh "$output"
 /usr/bin/codesign --force --deep --sign - "$output"
 /usr/bin/codesign --verify --deep --strict "$output"
 echo "Built: $output"

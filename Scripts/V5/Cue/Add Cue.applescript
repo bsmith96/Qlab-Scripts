@@ -3,16 +3,16 @@ use scripting additions
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "5.0.0"
+property SCRIPT_VERSION : "5.1.3"
 property SCRIPT_DESCRIPTION : "Creates a cue using the configured type, target and cue list."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab), Accessibility for the Curve inspector"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.16.0+, Set Level.scpt"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+"
 
--- Adds integrated support for Fade cues via Add Fade logic. Leverages Level utility. Fix: when CUE_TYPE = \"group\", create a single group containing the current selection.
+-- Adds integrated support for Fade cues via Add Fade logic. Fix: when CUE_TYPE = \"group\", create a single group containing the current selection.
 -- Previous macOS annotation: "10.14.6+"
 
 --------------------------------------------------------------------------------
@@ -24,12 +24,11 @@ global CUE_TYPE, CREATE_LIST_IF_MISSING, ADD_CUE_POPUP, GROUP_POPUP
 global FADE_CURVE, FADE_DOMAIN, FADE_INTENSITY
 global FADE_DURATION, FADE_MODE, FADE_STOP_TARGET, FADE_POPUP
 
-global LEVEL_POPUP, LEVEL_DB, RELATIVE_MODE, LEVEL_MATRIX_LIST
+global LEVEL_DB, LEVEL_MATRIX_LIST
 
 global SET_CUE_ARMED, SET_CUE_CONTINUE, SET_CUE_AUTOLOAD, SET_CUE_FLAGGED
 
 global SHOW_NOTIFICATIONS, SKIP_IF_DISARMED, destinationID
-global levelUtil
 global RESTORE_ORIGINAL_LIST, STORED_SELECTION, SKIP_IF_LIST_EXISTS
 global EDIT_ONLY, QS_CONTEXT, QS_WORKSPACE, QS_LIBRARY
 set modeUtils to my loadQLabUtilities()
@@ -44,11 +43,68 @@ set QS_WORKSPACE to item 3 of QS_CONTEXT
 
 
 set utils to modeUtils
+-- Keep unspecified Fade properties on the cue created by QLab.
+try
+	get CUE_TYPE
+on error
+	set CUE_TYPE to modeUtils's workspaceDefault("CUE_TYPE", "start")
+end try
+if CUE_TYPE is "Fade" then
+	try
+		get FADE_DURATION
+	on error
+		set FADE_DURATION to missing value
+	end try
+	try
+		get FADE_MODE
+	on error
+		set FADE_MODE to missing value
+	end try
+	try
+		get FADE_STOP_TARGET
+	on error
+		set FADE_STOP_TARGET to missing value
+	end try
+	try
+		get LEVEL_DB
+	on error
+		set LEVEL_DB to missing value
+	end try
+	try
+		get SET_CUE_ARMED
+	on error
+		set SET_CUE_ARMED to missing value
+	end try
+	try
+		get SET_CUE_AUTOLOAD
+	on error
+		set SET_CUE_AUTOLOAD to missing value
+	end try
+	try
+		get SET_CUE_FLAGGED
+	on error
+		set SET_CUE_FLAGGED to missing value
+	end try
+	try
+		get SET_CUE_CONTINUE
+	on error
+		set SET_CUE_CONTINUE to missing value
+	end try
+	try
+		get SKIP_IF_DISARMED
+	on error
+		set SKIP_IF_DISARMED to missing value
+	end try
+	try
+		get LEVEL_MATRIX_LIST
+	on error
+		set LEVEL_MATRIX_LIST to modeUtils's workspaceDefault("LEVEL_MATRIX_LIST", {{0, 0}})
+	end try
+end if
 modeUtils's initCueConfig()
 modeUtils's initFadeConfig()
-modeUtils's initLevelConfig()
 
-set levelUtil to missing value
+
 
 --------------------------------------------------------------------------------
 -- 🚀 Cue List Switcher
@@ -61,8 +117,11 @@ set STORED_SELECTION to {}
 on captureSource()
 	tell application id "com.figure53.Qlab.5" to tell QS_WORKSPACE
 		set STORED_SELECTION to selected as list
-		set ORIGINAL_CUE_LIST_ID to unique id of current cue list
-		set ORIGINAL_CUE_LIST_NAME to q name of current cue list
+		-- QLab 5 uses uniqueID (ID  ) for cue lists and unique id (qWID) for workspaces.
+		set sourceList to current cue list
+		if sourceList is missing value then error "Select a cue list before running Add Cue."
+		set ORIGINAL_CUE_LIST_ID to uniqueID of sourceList
+		set ORIGINAL_CUE_LIST_NAME to q name of sourceList
 	end tell
 end captureSource
 
@@ -83,7 +142,7 @@ on exitCueList()
 	tell application id "com.figure53.Qlab.5" to tell QS_WORKSPACE
 		if ORIGINAL_CUE_LIST_ID is not "" then
 			try
-				set current cue list to first cue list whose unique id is ORIGINAL_CUE_LIST_ID
+				set current cue list to first cue list whose uniqueID is ORIGINAL_CUE_LIST_ID
 			on error errMsg number errNum
 				log "[Add Cue] exitCueList failed: " & errMsg
 			end try
@@ -144,6 +203,7 @@ on createSpecificCue(cueType)
 				make type cueType
 				set createdListCue to last cue
 				set q name of createdListCue to TARGET_LIST_NAME
+				my notifyCueAction(cueType, TARGET_LIST_NAME, "created list")
 			on error errMsg number errNum
 				if errNum is -128 then error number -128
 				QS_LIBRARY's uiAddCreationError(cueType, errMsg)
@@ -187,11 +247,7 @@ on createSpecificCue(cueType)
 					set end of sourceCueIDs to (uniqueID of cueRef)
 				end repeat
 				
-				-- Recalls antigos podem omitir GROUP_POPUP.
-				set askGroupName to false
-				try
-					set askGroupName to (GROUP_POPUP is true)
-				end try
+				set askGroupName to (GROUP_POPUP is true)
 				set groupNameText to ""
 				if askGroupName then
 					set groupNameText to text returned of (QS_LIBRARY's uiAddGroupName())
@@ -329,10 +385,12 @@ on createSpecificCue(cueType)
 			end if
 			
 			-- Acrescenta o nome do target ao nome do novo cue (opcional)
-			if cueType is "Fade" then
+			if cueType is "Fade" and LEVEL_DB is not missing value then
 				set rawLabel to q name of targetCue as text
 				if rawLabel is "" then set rawLabel to q default name of targetCue as text
-				set q name of newCue to my fadeTitle(rawLabel, q number of targetCue as text, LEVEL_DB, FADE_STOP_TARGET)
+				set stopFlagForName to FADE_STOP_TARGET
+				if stopFlagForName is missing value then set stopFlagForName to stop target when done of newCue
+				set q name of newCue to my fadeTitle(rawLabel, q number of targetCue as text, LEVEL_DB, stopFlagForName)
 			else if APPEND_TARGET_TO_NAME then
 				try
 					set q name of newCue to (q name of newCue) & " → " & (q display name of targetCue)
@@ -341,22 +399,19 @@ on createSpecificCue(cueType)
 			
 			-- Configurações específicas se for Fade
 			if cueType is "Fade" then
-				set duration of newCue to FADE_DURATION
-				
+				if FADE_DURATION is not missing value then set duration of newCue to FADE_DURATION
 				if FADE_MODE is "relative" then
 					set fade mode of newCue to relative
-				else
+				else if FADE_MODE is "absolute" then
 					set fade mode of newCue to absolute
 				end if
-				
-				set stop target when done of newCue to FADE_STOP_TARGET
-				
-				try
-					if levelUtil is missing value then set levelUtil to QS_LIBRARY's getScriptFromLibrary("Cue:Inspector:Audio Level:Set Level.scpt")
-					levelUtil's setLevelsForCue(newCue)
-				on error errMsg number errNum
-					error "Fade created, but levels failed: " & errMsg number errNum
-				end try
+				if FADE_STOP_TARGET is not missing value then set stop target when done of newCue to FADE_STOP_TARGET
+				if LEVEL_DB is not missing value then
+					repeat with channelPair in LEVEL_MATRIX_LIST
+						set {rr, cc} to contents of channelPair
+						newCue setLevel row rr column cc db LEVEL_DB
+					end repeat
+				end if
 			end if
 			
 			-- Propriedades comuns
@@ -415,7 +470,7 @@ on createSpecificCue(cueType)
 			end if
 			
 			-- Notificação final
-			set skip if disarmed of newCue to SKIP_IF_DISARMED
+			if SKIP_IF_DISARMED is not missing value then set skip if disarmed of newCue to SKIP_IF_DISARMED
 			my placeInDestination(newCue)
 			set RESOLVED_LIST_NAME to my resolveTargetListName(TARGET_LIST_NAME, originalCue)
 			my notifyCueAction(cueType, RESOLVED_LIST_NAME, "created cue")
@@ -446,7 +501,7 @@ end resolveTargetListName
 --------------------------------------------------------------------------------
 set destinationID to ""
 my captureSource()
-if ADD_CUE_POPUP then set TARGET_LIST_NAME to text returned of (display dialog "Destination cue list (blank = current)" default answer TARGET_LIST_NAME with title "Add Cue")
+if ADD_CUE_POPUP then set TARGET_LIST_NAME to text returned of (QS_LIBRARY's askInput("Destination cue list (blank = current)", {uiTitle:"Add Cue", uiAnswer:TARGET_LIST_NAME}))
 if CUE_TYPE is "Fade" then my configureFade()
 if TARGET_LIST_NAME is not "" and CUE_TYPE is not in {"Cue List", "Cue Cart"} then
 	if STORED_SELECTION is {} then return QS_LIBRARY's uiAddSelection()
@@ -474,7 +529,7 @@ if destinationID is not "" then my exitCueList()
 on notifyCueAction(cueType, listName, statusText)
 	if SHOW_NOTIFICATIONS is false then return
 	try
-		QS_LIBRARY's uiCueAdded(cueType, listName)
+		my completionBanner("Add Cue", "✅ Added " & cueType & " → " & listName)
 	on error errMsg number errNum
 		if errNum is -128 then error number -128
 		log "[Add Cue][notifyCueAction] Failed to show notification: " & errMsg & " (" & errNum & ")"
@@ -491,7 +546,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.16.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -501,7 +556,7 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.16.0")) then error "Utilities 1.16.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities
 
@@ -766,40 +821,46 @@ on fadeTitle(rawName, cueNumber, gainValue, stopFlag)
 end fadeTitle
 
 on configureFade()
+	if FADE_MODE is not missing value and FADE_MODE is not in {"absolute", "relative"} then error "Invalid FADE_MODE."
 	if FADE_POPUP is false or FADE_POPUP is "off" then return
 	if FADE_POPUP is not in {true, "simple", "advanced"} then error "Invalid FADE_POPUP"
-	set FADE_DURATION to QS_LIBRARY's numberFromDialog(QS_LIBRARY's uiFadeDuration(FADE_DURATION))
-	if FADE_DURATION < 0 then error "Invalid fade duration."
+	set FADE_DURATION to my optionalNumber("Fade duration (seconds)", FADE_DURATION)
+	if FADE_DURATION is not missing value and FADE_DURATION < 0 then error "Invalid fade duration."
 	if FADE_POPUP is not "advanced" then return
-	set FADE_MODE to my fadeChoice({"absolute", "relative"}, "Mode", FADE_MODE)
-	set FADE_STOP_TARGET to (my fadeChoice({"true", "false"}, "Stop target when done", FADE_STOP_TARGET as text) is "true")
-	set LEVEL_DB to QS_LIBRARY's numberFromDialog(display dialog "Level (dB)" default answer (LEVEL_DB as text))
-	set matrixText to ""
-	repeat with channelPair in LEVEL_MATRIX_LIST
-		if matrixText is not "" then set matrixText to matrixText & ","
-		set matrixText to matrixText & (item 1 of channelPair) & ":" & (item 2 of channelPair)
-	end repeat
-	set matrixText to text returned of (display dialog "Matrix row:column pairs (example 0:0,1:0)" default answer matrixText)
-	set matrixRows to {}
-	repeat with pairText in my splitText(matrixText, ",")
-		set parts to my splitText(contents of pairText, ":")
-		if (count parts) is not 2 then error "Invalid matrix pair."
-		set pairValues to {(item 1 of parts) as integer, (item 2 of parts) as integer}
-		if item 1 of pairValues < 0 or item 2 of pairValues < 0 then error "Negative matrix index."
-		set end of matrixRows to pairValues
-	end repeat
-	set LEVEL_MATRIX_LIST to matrixRows
+	set FADE_MODE to my fadeChoice({"Workspace default", "absolute", "relative"}, "Mode", FADE_MODE)
+	if FADE_MODE is "Workspace default" then set FADE_MODE to missing value
+	set stopChoice to my fadeChoice({"Workspace default", "true", "false"}, "Stop target when done", FADE_STOP_TARGET as text)
+	set FADE_STOP_TARGET to missing value
+	if stopChoice is not "Workspace default" then set FADE_STOP_TARGET to (stopChoice is "true")
+	set LEVEL_DB to my optionalNumber("Level (dB)", LEVEL_DB)
+	if LEVEL_DB is not missing value then
+		set matrixText to ""
+		repeat with channelPair in LEVEL_MATRIX_LIST
+			if matrixText is not "" then set matrixText to matrixText & ","
+			set matrixText to matrixText & (item 1 of channelPair) & ":" & (item 2 of channelPair)
+		end repeat
+		set matrixText to text returned of (QS_LIBRARY's askInput("Matrix row:column pairs (example 0:0,1:0)", {uiTitle:"Add Fade", uiAnswer:matrixText}))
+		set matrixRows to {}
+		repeat with pairText in my splitText(matrixText, ",")
+			set parts to my splitText(contents of pairText, ":")
+			if (count parts) is not 2 then error "Invalid matrix pair."
+			set pairValues to {(item 1 of parts) as integer, (item 2 of parts) as integer}
+			if item 1 of pairValues < 0 or item 2 of pairValues < 0 then error "Negative matrix index."
+			set end of matrixRows to pairValues
+		end repeat
+		set LEVEL_MATRIX_LIST to matrixRows
+	end if
 	set FADE_CURVE to my fadeChoice({"normal", "S-Curve", "Custom Curve", "Parametric Curve", "Linear Curve"}, "Curve", FADE_CURVE)
 	if FADE_CURVE is not "normal" then set FADE_DOMAIN to my fadeChoice({"Slider", "Decibel", "Linear"}, "Domain", FADE_DOMAIN)
 	if FADE_CURVE is "Parametric Curve" then
 		if FADE_INTENSITY is missing value then set FADE_INTENSITY to 1
-		set FADE_INTENSITY to QS_LIBRARY's numberFromDialog(display dialog "Intensity" default answer (FADE_INTENSITY as text))
+		set FADE_INTENSITY to QS_LIBRARY's numberFromDialog(QS_LIBRARY's askInput("Intensity", {uiTitle:"Add Fade", uiAnswer:(FADE_INTENSITY as text)}))
 	end if
 end configureFade
 
 on fadeChoice(valuesList, promptText, preset)
 	if preset is not in valuesList then set preset to item 1 of valuesList
-	set choiceResult to choose from list valuesList with prompt promptText default items {preset}
+	set choiceResult to QS_LIBRARY's chooseItems(valuesList, {uiTitle:"Add Fade", uiPrompt:promptText, uiItems:{preset}})
 	if choiceResult is false then error number -128
 	return item 1 of choiceResult
 end fadeChoice
@@ -811,3 +872,22 @@ on splitText(inputText, delim)
 	set AppleScript's text item delimiters to prior
 	return parts
 end splitText
+
+-- Send via osascript so the notification is independent of QLab's script host.
+on completionBanner(heading, bodyText)
+	if not SHOW_NOTIFICATIONS then return
+	try
+		set codeText to "on run args" & linefeed & "display notification (item 2 of args) with title (item 1 of args)" & linefeed & "end run"
+		do shell script "/usr/bin/osascript -e " & quoted form of codeText & " " & quoted form of heading & " " & quoted form of bodyText
+	on error
+		display notification bodyText with title heading
+	end try
+end completionBanner
+
+on optionalNumber(promptText, initialValue)
+	set seedText to ""
+	if initialValue is not missing value then set seedText to initialValue as text
+	set replyRecord to QS_LIBRARY's askInput(promptText & return & "Leave blank to use the workspace default.", {uiTitle:"Add Fade", uiAnswer:seedText})
+	if text returned of replyRecord is "" then return missing value
+	return QS_LIBRARY's numberFromDialog(replyRecord)
+end optionalNumber

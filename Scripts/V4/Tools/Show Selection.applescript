@@ -3,14 +3,14 @@ use scripting additions
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "1.2.1"
+property SCRIPT_VERSION : "1.3.2"
 property SCRIPT_DESCRIPTION : "Selects show cue lists or cast members and updates control cue targets."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "4"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.22.0+, ShowCuePicker (list input)"
 
 -- Previous macOS annotation: "10.14.6+" -- Compatibility target; not runtime-tested
 -- Previous QLab annotation: "4.7+" -- Compatibility target; not runtime-tested
@@ -20,7 +20,7 @@ property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
 --------------------------------------------------------------------------------
 -- Defaults supplied by Applescript Utilities: B / PROMPT.
 -- Recall scripts may override both globals before loading this script.
-global SHOW_SEL_MODE, RUN_MODE_DEFAULT, utils
+global SHOW_SEL_MODE, RUN_MODE_DEFAULT, SHOW_CUE_INPUT_MODE, SHOW_EXCLUDED_LISTS, utils
 property SCRIPT_FILES_LIST_NAME : "Script Files"
 property SHOW_SELECT_GROUP_NAME : "Show Select"
 property CHARACTER_GROUP_NAME : "Character"
@@ -29,7 +29,8 @@ property CURRENT_CAST_GROUP_NUMBER : "CAST.Current"
 property CURRENT_CAST_GROUP_NAME : "Current Cast"
 property STATUS_NUMBER_PREFIX : "Character|"
 
-property CONTROL_TYPES : {"Fade", "Start", "Stop", "Devamp"}
+-- Target cues need another control as their target, not a media cue.
+property CONTROL_TYPES : {"Fade", "Start", "Stop", "Devamp", "Pause", "Load", "Reset", "GoTo", "Arm", "Disarm"}
 property MEDIA_TYPES : {"Audio", "Video", "Mic", "Mic Group", "Camera", "Network", "Text", "Light"}
 
 --------------------------------------------------------------------------------
@@ -45,12 +46,13 @@ on run
 
 	try
 		set utils to modeUtils
+		modeUtils's initDialogFocus(true)
 		modeUtils's initShowSelectionConfig()
 		try
 			set showMode to SHOW_SEL_MODE
 			set requestedRunMode to RUN_MODE_DEFAULT
 		on error
-			error "Update Applescript Utilities.scpt to version 1.9.0 or later."
+			error "Update Applescript Utilities.scpt to version 1.22.0 or later."
 		end try
 		if showMode is not in {"A", "B"} then error "Invalid SHOW_SEL_MODE. Use A or B."
 		set runMode to my resolveRunMode(showMode, requestedRunMode)
@@ -90,8 +92,8 @@ on resolveRunMode(showMode, requestedRunMode)
 		end if
 		if requestedRunMode is not in {"", "PROMPT"} then error "Invalid RUN_MODE_DEFAULT. Use AUTO, MANUAL, ADD or PROMPT."
 	end ignoring
-	if showMode is "A" then return "MANUAL"
-	return my chooseItem({"MANUAL", "ADD"}, "Select run mode:", "MANUAL")
+	if showMode is "A" then return my chooseItem({"AUTO", "MANUAL"}, "Select run mode:", "MANUAL")
+	return my chooseItem({"AUTO", "MANUAL", "ADD"}, "Select run mode:", "MANUAL")
 end resolveRunMode
 
 on loadQLabUtilities()
@@ -101,7 +103,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.13.0")
+		linkedLib's requireLibraryVersion("1.22.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -111,7 +113,7 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.13.0")) then error "Utilities 1.13.0 required"
+	if not (lib's requireLibraryVersion("1.22.0")) then error "Utilities 1.22.0 required"
 	return lib
 end loadQLabUtilities
 
@@ -422,36 +424,130 @@ end containingList
 --------------------------------------------------------------------------------
 on addEntry(ws, scriptList, charGroup, castGroup)
 	set entryType to my chooseItem({"CHARACTER", "CAST"}, "What do you want to add?", "CHARACTER")
-	if entryType is missing value then return
 	if entryType is "CHARACTER" then
-		set characterName to my askText("Character name:")
-		repeat with c in my childrenOfType(charGroup, "Memo")
-			if my cueName(contents of c) is characterName then error "Character already exists."
-		end repeat
-		set controlText to my askText("Control Cue numbers, separated by commas:")
-		repeat with n in my parseNumbers(controlText)
-			my findNumberedCue(ws, contents of n, CONTROL_TYPES)
-		end repeat
-		my createMemo(ws, scriptList, charGroup, characterName, "CUE:: " & controlText)
+		my addCharacter(ws, scriptList, charGroup)
+		return
+	end if
+	if entryType is not "CAST" then return
+	set charactersList to my childrenOfType(charGroup, "Memo")
+	if charactersList is {} then
+		QS_LIBRARY's showDialog("Create a character before adding a cast member. Create one now?", {uiTitle:"Show Day & Cast Selector", uiButtons:{"Cancel", "Create Character"}, uiDefault:"Create Character", uiCancel:"Cancel"})
+		set charMemo to my addCharacter(ws, scriptList, charGroup)
 	else
-		set charactersList to my childrenOfType(charGroup, "Memo")
-		if charactersList is {} then error "Create a Character first."
 		set labels to {}
 		repeat with c in charactersList
 			set end of labels to my cueName(contents of c)
 		end repeat
 		set charMemo to my chooseCue(charactersList, labels, "Select Character:")
-		if charMemo is missing value then return
-		set characterName to my cueName(charMemo)
-		set actorName to my askText("Actor name:")
-		set scheduleText to my askText("DATE:: (e.g. {sexta,20:00} or {domingo}):")
-		my parseSchedule(scheduleText)
-		set mediaText to my askText("Media Cue numbers, in Character cue order:")
-		my buildMappings(ws, my noteValue(charMemo, "CUE::"), mediaText)
-		set memoNotes to "CHARACTER:: " & characterName & linefeed & "DATE:: " & scheduleText & linefeed & "CUE:: " & mediaText
-		my createMemo(ws, scriptList, castGroup, actorName, memoNotes)
 	end if
+	if charMemo is missing value then return
+	set characterName to my cueName(charMemo)
+	set controlText to my noteValue(charMemo, "CUE::")
+	if controlText is "" then error "Character '" & characterName & "' has no control cues. Fill in CUE:: in its Memo with numbered control cues before adding a cast member."
+	set actorName to my askText("Actor name:")
+	set scheduleText to my trimText(text returned of (QS_LIBRARY's askInput("{friday}" & return & "{friday,20:00}" & return & "{friday-sunday,20:00}" & return & "{friday-sunday,14:00-18:00}" & return & "{saturday,22:00-02:00}", {uiTitle:"Performance Schedule", uiAnswer:""})))
+	if scheduleText is not "" then my parseSchedule(scheduleText)
+	repeat
+		set mediaText to my cueInput(ws, MEDIA_TYPES, controlText)
+		my buildMappings(ws, controlText, mediaText)
+		set reviewText to my mappingSummary(controlText, mediaText)
+		set choice to button returned of (QS_LIBRARY's showDialog(reviewText, {uiTitle:"Show Day & Cast Selector", uiButtons:{"Cancel", "Edit", "Save"}, uiDefault:"Save", uiCancel:"Cancel"}))
+		if choice is "Save" then exit repeat
+	end repeat
+	set memoNotes to "CHARACTER:: " & characterName & linefeed & "DATE:: " & scheduleText & linefeed & "CUE:: " & mediaText
+	my createMemo(ws, scriptList, castGroup, actorName, memoNotes)
 end addEntry
+
+on mappingSummary(controlText, mediaText)
+	set controlsList to my parseNumbers(controlText)
+	set mediaList to my parseNumbers(mediaText)
+	set summaryText to "Review cue mapping"
+	repeat with i from 1 to count controlsList
+		set summaryText to summaryText & return & item i of controlsList & "  →  " & item i of mediaList
+	end repeat
+	return summaryText
+end mappingSummary
+
+on addCharacter(ws, scriptList, charGroup)
+	set characterName to my askText("Character name:")
+	repeat with c in my childrenOfType(charGroup, "Memo")
+		if my cueName(contents of c) is characterName then error "Character already exists."
+	end repeat
+	set controlText to my cueInput(ws, CONTROL_TYPES, "")
+	set seenNumbers to {}
+	repeat with n in my parseNumbers(controlText)
+		if contents of n is in seenNumbers then error "Duplicate control cue: " & n
+		set end of seenNumbers to contents of n
+		my findNumberedCue(ws, contents of n, CONTROL_TYPES)
+	end repeat
+	return my createMemo(ws, scriptList, charGroup, characterName, "CUE:: " & controlText)
+end addCharacter
+
+on cleanCell(v)
+	if v is missing value then return ""
+	set s to v as text
+	repeat with sep in {tab, return, linefeed}
+		if s contains (contents of sep) then set s to my joined(my splitText(s, contents of sep), " ")
+	end repeat
+	return s
+end cleanCell
+
+on joined(parts, separatorText)
+	set oldDelim to AppleScript's text item delimiters
+	set AppleScript's text item delimiters to separatorText
+	try
+		set resultText to parts as text
+	on error msg number n
+		set AppleScript's text item delimiters to oldDelim
+		error msg number n
+	end try
+	set AppleScript's text item delimiters to oldDelim
+	return resultText
+end joined
+
+on cueInput(ws, allowedTypes, controlText)
+	set method to SHOW_CUE_INPUT_MODE
+	if method is "PROMPT" then set method to my chooseItem({"Choose from List", "Enter Manually"}, "Select input method:", "Choose from List")
+	if method is "MANUAL" or method is "Enter Manually" then
+		if controlText is "" then return my askText("Control cue numbers, separated by commas:")
+		return my askText("Media cue numbers in control order: " & controlText)
+	end if
+	if method is not "LIST" and method is not "Choose from List" then error "Invalid SHOW_CUE_INPUT_MODE. Use PROMPT, LIST or MANUAL."
+	set excludedNames to SHOW_EXCLUDED_LISTS
+	set numbersList to {}
+	set rowsText to {}
+	tell application id "com.figure53.QLab.4"
+		set candidates to every cue of ws
+		set kinds to q type of every cue of ws
+		set nums to q number of every cue of ws
+		if (count candidates) is not (count kinds) or (count candidates) is not (count nums) then error "Cue list changed. Please try again."
+		repeat with i from 1 to count candidates
+			set c to item i of candidates
+			set cueKind to item i of kinds
+			if cueKind is in allowedTypes then
+				set numText to item i of nums
+				if numText is not missing value and numText is not "" and numText does not contain "," then
+					set listTitle to my cleanCell(q list name of (my containingList(c)))
+					if listTitle is not in excludedNames then
+						set end of numbersList to numText as text
+						set end of rowsText to (my cleanCell(numText)) & tab & cueKind & tab & (my cleanCell(q list name of c)) & tab & listTitle
+					end if
+				end if
+			end if
+		end repeat
+	end tell
+	if rowsText is {} then
+		if controlText is "" then error "No numbered control cues found. Assign a cue number to a Start, Stop, Fade or another compatible control cue, then try again. Cues without numbers are hidden."
+		error "No numbered media cues found. Assign a cue number to an Audio, Video or another compatible media cue, then try again. Cues without numbers are hidden."
+	end if
+	set picked to QS_LIBRARY's pickShowCues(my joined(rowsText, linefeed), controlText)
+	if picked is "" then error number -128
+	set chosenNumbers to {}
+	repeat with idx in my splitText(picked, ",")
+		set end of chosenNumbers to item (idx as integer) of numbersList
+	end repeat
+	return my joined(chosenNumbers, ", ")
+end cueInput
 
 on createMemo(ws, scriptList, groupRef, memoTitle, memoNotes)
 	set newMemo to my createChildCue(ws, scriptList, groupRef, "Memo")
@@ -466,6 +562,7 @@ on createMemo(ws, scriptList, groupRef, memoTitle, memoNotes)
 			error errMsg number errNum
 		end try
 	end tell
+	return newMemo
 end createMemo
 
 on createChildCue(ws, scriptList, groupRef, typeName)
@@ -571,7 +668,11 @@ on findNumberedCue(ws, cueNum, allowedTypes)
 		on error
 			error "Cue '" & cueNum & "' not found."
 		end try
-		if cueType is not in allowedTypes then error "Invalid cue type for '" & cueNum & "': " & cueType
+		if cueType is not in allowedTypes then
+			set roleText to "media"
+			if allowedTypes is my CONTROL_TYPES then set roleText to "control"
+			error "Cue " & cueNum & " — " & (q list name of c) & " (" & cueType & ") cannot be used as a " & roleText & " cue here." & return & "Choose one of these types: " & my joined(allowedTypes, ", ")
+		end if
 		return c
 	end tell
 end findNumberedCue
@@ -594,7 +695,10 @@ on noteValue(c, keyText)
 end noteValue
 
 on actorLabel(c)
-	return my noteValue(c, "CHARACTER::") & " - " & my cueName(c) & " [" & my noteValue(c, "DATE::") & "]"
+	set labelText to my noteValue(c, "CHARACTER::") & " - " & my cueName(c)
+	set scheduleText to my noteValue(c, "DATE::")
+	if scheduleText is "" then return labelText
+	return labelText & " [" & scheduleText & "]"
 end actorLabel
 
 --------------------------------------------------------------------------------
@@ -610,13 +714,17 @@ on eligibleThreshold(scheduleText, nowDate)
 	set dayIndex to my weekdayIndex(nowDate)
 	set minuteNow to (time of nowDate) div 60
 	set threshold to item 2 of spec
-	if dayIndex is in (item 1 of spec) and minuteNow >= threshold then return threshold
+	set cutoff to item 3 of spec
+	if dayIndex is in (item 1 of spec) and minuteNow >= threshold and minuteNow < cutoff then return threshold
+	-- A crossing window belongs to the weekday on which it started.
+	set yesterdayIndex to ((dayIndex + 5) mod 7) + 1
+	if cutoff > 1440 and minuteNow < (cutoff - 1440) and yesterdayIndex is in (item 1 of spec) then return threshold - 1440
 	return missing value
 end eligibleThreshold
 
 -- Returns 0 for a tie (or no eligible item), otherwise the 1-based winning index.
 on latestEligibleIndex(thresholds)
-	set bestThreshold to -1
+	set bestThreshold to -1441
 	set bestIndex to 0
 	repeat with i from 1 to count thresholds
 		set t to item i of thresholds
@@ -652,6 +760,7 @@ on parseSchedule(scheduleText)
 	set fields to my splitText(s, ",")
 	if (count fields) is 0 then error "Empty DATE::."
 	if (count fields) > 2 then error "Invalid DATE:: " & scheduleText
+	if (count fields) is 1 and (item 1 of fields contains ":") then set fields to {"1-8", item 1 of fields}
 	set dayParts to my splitText(item 1 of fields, "-")
 	if (count dayParts) is 0 or (count dayParts) > 2 then error "Invalid day range: " & scheduleText
 	set firstDayText to my trimText(item 1 of dayParts)
@@ -666,17 +775,29 @@ on parseSchedule(scheduleText)
 		set end of dayList to d
 	end repeat
 	set threshold to 0
+	set cutoff to 1440
 	if (count fields) is 2 then
-		set timeParts to my splitText(item 2 of fields, ":")
-		if (count timeParts) is 0 or (count timeParts) > 2 then error "Invalid DATE:: time."
-		set h to my unsignedInteger(my trimText(item 1 of timeParts))
-		set m to 0
-		if (count timeParts) is 2 then set m to my unsignedInteger(my trimText(item 2 of timeParts))
-		if h > 23 or m > 59 then error "Invalid DATE:: time."
-		set threshold to h * 60 + m
+		set limits to my splitText(item 2 of fields, "-")
+		if (count limits) > 2 then error "Invalid time range."
+		set threshold to my clockMinutes(item 1 of limits)
+		if (count limits) is 2 then
+			set cutoff to my clockMinutes(item 2 of limits)
+			if cutoff is threshold then error "Start and end times must differ."
+			if cutoff < threshold then set cutoff to cutoff + 1440
+		end if
 	end if
-	return {dayList, threshold}
+	return {dayList, threshold, cutoff}
 end parseSchedule
+
+on clockMinutes(clockText)
+	set timeParts to my splitText(clockText, ":")
+	if (count timeParts) > 2 then error "Invalid time."
+	set h to my unsignedInteger(my trimText(item 1 of timeParts))
+	set m to 0
+	if (count timeParts) is 2 then set m to my unsignedInteger(my trimText(item 2 of timeParts))
+	if h > 23 or m > 59 then error "Invalid time."
+	return h * 60 + m
+end clockMinutes
 
 on dayNumber(dayText)
 	ignoring case and diacriticals

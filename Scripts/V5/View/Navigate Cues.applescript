@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "3.6.1"
+property SCRIPT_VERSION : "3.7.3"
 property SCRIPT_DESCRIPTION : "Selects cues by state, color, output or shared target."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+"
 
 -- Previous macOS annotation: "10.14.6+"
 -- Previous QLab annotation: "4.7+"
@@ -32,9 +32,7 @@ modeUtils's initNavigationConfig()
 -- 🧰 Helpers
 --------------------------------------------------------------------------------
 on alertUser(msgText)
-	tell application "Script Editor"
-		QS_LIBRARY's uiNavigationAlert(msgText)
-	end tell
+	display dialog msgText buttons {"OK"} default button 1 with title "Navigate Cues"
 end alertUser
 
 on getMediaPathForCue(aCue)
@@ -85,7 +83,18 @@ tell application id "com.figure53.Qlab.5"
 		--------------------------------------------------------------------------------
 		-- 🧠 Build threadCues depending on USER_CUE_MODE
 		--------------------------------------------------------------------------------
-		if USER_CUE_MODE is "LOADED" then
+		if USER_CUE_MODE is "FADE" then
+			set targetCue to selectedCue
+			try
+				set linkedCue to cue target of selectedCue
+				if linkedCue is not missing value then
+					set linkedID to uniqueID of linkedCue
+					set targetCue to first cue whose uniqueID is linkedID
+				end if
+			end try
+			set threadCues to every cue whose q type is "Fade" and cue target is targetCue
+			set dialogTitle to "Fades → " & (q display name of targetCue)
+		else if USER_CUE_MODE is "LOADED" then
 			set threadCues to cues whose loaded is true
 			set dialogTitle to "Navigate " & (count of threadCues) & " Loaded Cues"
 			
@@ -185,6 +194,19 @@ tell application id "com.figure53.Qlab.5"
 				set eachNumber to q number of eachCue
 				set eachName to q list name of eachCue
 				set displayLine to eachNumber & tab & eachName
+				if USER_CUE_MODE is "FADE" then
+					set modeText to "—"
+					try
+						set modeText to "Absolute"
+						if audio fade mode of eachCue is relative then set modeText to "Relative"
+					end try
+					set gainText to "—"
+					try
+						set gainText to ((eachCue getLevel row 0 column 0) as text) & " dB"
+					end try
+					set displayLine to ((count displayList) + 1 as text) & " · " & displayLine & " | Master " & gainText & " | " & (duration of eachCue as text) & " s | " & modeText
+					if stop target when done of eachCue then set displayLine to displayLine & " | Stop"
+				end if
 				set end of displayList to displayLine
 			end repeat
 		end if
@@ -220,7 +242,13 @@ end tell
 if NAVCUES_POPUP then
 	set defaultLine to item preSelect of displayList
 	
-	set chosenText to item 1 of (QS_LIBRARY's uiNavigationChoice(displayList, dialogTitle, defaultLine))
+	if USER_CUE_MODE is "FADE" then
+		set picked to QS_LIBRARY's chooseItems(displayList, {uiTitle:"Navigate Fade", uiPrompt:dialogTitle, uiItems:{defaultLine}})
+		if picked is false then return
+		set chosenText to item 1 of picked
+	else
+		set chosenText to item 1 of (QS_LIBRARY's uiNavigationChoice(displayList, dialogTitle, defaultLine))
+	end if
 	set chosenIndex to 1
 	repeat with i from 1 to count of displayList
 		if (item i of displayList) is chosenText then
@@ -265,7 +293,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.13.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -275,6 +303,6 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.13.0")) then error "Utilities 1.13.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities

@@ -1,13 +1,16 @@
-global EDIT_ONLY
-global CUE_PROPERTY, RELATIVE_MODE, MULTITOGGLE_POPUP, MULTITOGGLE_EXACT_MATCH, MULTITOGGLE_SCOPE_SELECTED_ONLY
+--------------------------------------------------------------------------------
+-- Global Define - Toggle Flag
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 --set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
 
-set CUE_PROPERTY to "flagged" -- "armed" | "flagged" | "autoload"
+global CUE_PROPERTY, RELATIVE_MODE, MULTITOGGLE_POPUP, MULTITOGGLE_EXACT_MATCH, MULTITOGGLE_SCOPE_SELECTED_ONLY
+set CUE_PROPERTY to "flagged" -- "armed" | "flagged" | "autoload" | "skipdiarm" (QLab 5)
 set RELATIVE_MODE to false -- true/false
 --set MULTITOGGLE_POPUP to true -- true/false : if true, ask a search string before toggling
 --set MULTITOGGLE_EXACT_MATCH to true -- true/false : match exactly vs contains
---set MULTITOGGLE_SCOPE_SELECTED_ONLY to  false -- true = só atua dentro da seleção atual, mesmo quando usar popup / false = pode buscar cues no workspace inteiro quando usar popup
-
+--set MULTITOGGLE_SCOPE_SELECTED_ONLY to  false -- true = s� atua dentro da sele��o atual, mesmo quando usar popup / false = pode buscar cues no workspace inteiro quando usar popup
 
 --------------------------------------------------------------------------------
 -- Inicializa as Utilities
@@ -31,11 +34,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.toggle-flag"
-property SCRIPT_VERSION : "2024.10"
+property SCRIPT_VERSION : "2024.10.3"
 property SCRIPT_DESCRIPTION : "Toggles the flagged state of selected cues."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/QLab-Multi-Toggle"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.16.0+, QLab Multi Toggle.scpt"

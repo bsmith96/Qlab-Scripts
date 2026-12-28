@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-source = Path(__file__).resolve().parents[2] / 'Scripts/MediaTools.py'
+source = Path(__file__).resolve().parents[1] / 'Shared/MediaTools.py'
 spec = importlib.util.spec_from_file_location('media', source)
 media = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(media)

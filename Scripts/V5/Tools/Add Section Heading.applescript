@@ -1,14 +1,14 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "2.4.2"
+property SCRIPT_VERSION : "2.4.3"
 property SCRIPT_DESCRIPTION : "Adds a Memo before, after or at both ends of the selection."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.20.0+"
 
 -- Previous macOS annotation: "10.15.7"
 
@@ -23,26 +23,9 @@ if QS_CONTEXT is missing value then return
 set QS_WORKSPACE to item 3 of QS_CONTEXT
 
 global HEADING_POSITION
-try
-	set headingMode to HEADING_POSITION
-on error
-	set headingMode to "section"
-end try
-set {insertBefore, insertAfter} to my headingPlan(headingMode)
-
-global MEMO_AUTO_CONTINUE
-try
-	set MEMO_AUTO_CONTINUE to MEMO_AUTO_CONTINUE
-on error
-	set MEMO_AUTO_CONTINUE to true
-end try
-
-global SECTION_NAME
-try
-	set SECTION_NAME to SECTION_NAME
-on error
-	set SECTION_NAME to "==== New Section ===="
-end try
+global MEMO_AUTO_CONTINUE, SECTION_NAME
+QS_LIBRARY's initHeadingConfig()
+set {insertBefore, insertAfter} to my headingPlan(HEADING_POSITION)
 
 --------------------------------------------------------------------------------
 -- 🚀 Main Logic
@@ -93,7 +76,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.11.0")
+		linkedLib's requireLibraryVersion("1.20.0")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -103,6 +86,6 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.11.0")) then error "Utilities 1.11.0 required"
+	if not (lib's requireLibraryVersion("1.20.0")) then error "Utilities 1.20.0 required"
 	return lib
 end loadQLabUtilities

@@ -1,18 +1,14 @@
 --------------------------------------------------------------------------------
--- Global Define - for Add Cue
+-- Global Define - Add any Cue
 --------------------------------------------------------------------------------
-global SHOW_NOTIFICATIONS, SKIP_IF_DISARMED
---set SHOW_NOTIFICATIONS to true
---set SKIP_IF_DISARMED to false -- QLab 5
-global EDIT_ONLY
-global TARGET_LIST_NAME, CUE_TYPE, APPEND_TARGET_TO_NAME, USE_DIRECT_SELECTION_TARGET, ADD_CUE_POPUP
-global CREATE_LIST_IF_MISSING, LEVEL_DB, LEVEL_MATRIX_LIST
-global FADE_DURATION, FADE_MODE, FADE_STOP_TARGET, FADE_POPUP, SET_CUE_ARMED
-global SET_CUE_CONTINUE, SET_CUE_AUTOLOAD, SET_CUE_FLAGGED
+global SHOW_NOTIFICATIONS, EDIT_ONLY
 set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
+
+global TARGET_LIST_NAME, CUE_TYPE, APPEND_TARGET_TO_NAME, USE_DIRECT_SELECTION_TARGET, ADD_CUE_POPUP, CREATE_LIST_IF_MISSING, LEVEL_DB, LEVEL_MATRIX_LIST, FADE_DURATION, FADE_MODE, FADE_STOP_TARGET, FADE_POPUP, SET_CUE_ARMED, SET_CUE_CONTINUE, SET_CUE_AUTOLOAD, SET_CUE_FLAGGED, SKIP_IF_DISARMED
 
 set TARGET_LIST_NAME to ""
-set pickedType to choose from list {"audio", "video", "start", "pause", "stop", "devamp", "fade", "group", "arm", "disarm", "wait", "memo", "text", "reset", "load", "target", "camera", "mic", "network", "light", "midi", "midi file", "timecode", "goto"} with prompt "Choose cue type"
+set pickedType to choose from list {"group", "audio", "mic", "video", "camera", "light", "fade", "text", "network", "midi", "midi file", "timecode", "start", "stop", "pause", "load", "reset", "devamp", "goto", "target", "arm", "disarm", "wait", "memo", "script"} with prompt "Choose cue type"
 if pickedType is false then return
 set CUE_TYPE to item 1 of pickedType
 --set APPEND_TARGET_TO_NAME to true
@@ -24,17 +20,17 @@ set CUE_TYPE to item 1 of pickedType
 --set FADE_DURATION to 6
 --set FADE_MODE to "relative" -- "relative", "absolute"
 --set FADE_STOP_TARGET to true
---set FADE_POPUP to "simple" -- off, simple, advanced
+set FADE_POPUP to "simple" -- off, simple, advanced
 --set SET_CUE_ARMED to false
 --set SET_CUE_CONTINUE to "continue" -- "continue", "follow", "do not continue"
 --set SET_CUE_AUTOLOAD to true
 --set SET_CUE_FLAGGED to true
+--set SKIP_IF_DISARMED to false -- QLab 5
 
 --------------------------------------------------------------------------------
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
 set utils to my loadQLabUtilities()
-
 utils's runRecall("Cue:Add Cue.scpt")
 
 on loadQLabUtilities()
@@ -53,11 +49,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.add-cue"
-property SCRIPT_VERSION : "5.0.0"
+property SCRIPT_VERSION : "5.0.3"
 property SCRIPT_DESCRIPTION : "Prompts for the cue type and creates a cue."
-property SEPARATE_PROCESS : true
+property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
-property URL : "https://github.com/antoniondc/Qlab-Scripts"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Add-Cue"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.16.0+, Add Cue.scpt"

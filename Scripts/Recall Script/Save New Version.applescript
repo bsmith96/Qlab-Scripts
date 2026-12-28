@@ -1,9 +1,13 @@
 --------------------------------------------------------------------------------
+-- Global Define - Save New Version
+--------------------------------------------------------------------------------
+global SHOW_NOTIFICATIONS, EDIT_ONLY
+set EDIT_ONLY to true -- Run only in Edit mode
+--set SHOW_NOTIFICATIONS to false
+
+--------------------------------------------------------------------------------
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
-global EDIT_ONLY
-set EDIT_ONLY to true -- Run only in Edit mode
-
 set utils to my loadQLabUtilities()
 utils's runRecall("Files:Save New Version.scpt")
 
@@ -23,11 +27,11 @@ end loadQLabUtilities
 -- Script metadata
 --------------------------------------------------------------------------------
 property SCRIPT_ID : "qlab.recall.save-new-version"
-property SCRIPT_VERSION : "3.0"
+property SCRIPT_VERSION : "3.0.2"
 property SCRIPT_DESCRIPTION : "Saves a new workspace version with an incremented version number."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Ben Smith"
-property URL : "https://bensmithsound.uk"
+property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Save-New-Version"
 property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab), Automation (Finder), Read/write access to project files"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.9.0+, Save New Version.scpt"
