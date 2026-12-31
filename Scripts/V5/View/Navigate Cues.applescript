@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "3.7.3"
+property SCRIPT_VERSION : "3.7.4"
 property SCRIPT_DESCRIPTION : "Selects cues by state, color, output or shared target."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
@@ -93,30 +93,38 @@ tell application id "com.figure53.Qlab.5"
 				end if
 			end try
 			set threadCues to every cue whose q type is "Fade" and cue target is targetCue
-			set dialogTitle to "Fades → " & (q display name of targetCue)
+			set fadeTargetName to q display name of targetCue
+			set dialogTitle to "Fades → " & fadeTargetName
+			set noResultsMessage to "No Fade cues were found targeting “" & fadeTargetName & "”."
 		else if USER_CUE_MODE is "LOADED" then
 			set threadCues to cues whose loaded is true
 			set dialogTitle to "Navigate " & (count of threadCues) & " Loaded Cues"
+			set noResultsMessage to "No loaded cues were found."
 			
 		else if USER_CUE_MODE is "BROKEN" then
 			set threadCues to cues whose broken is true
 			set dialogTitle to "Navigate " & (count of threadCues) & " Broken Cues"
+			set noResultsMessage to "No broken cues were found."
 			
 		else if USER_CUE_MODE is "PAUSED" then
 			set threadCues to cues whose paused is true
 			set dialogTitle to "Navigate " & (count of threadCues) & " Paused Cues"
+			set noResultsMessage to "No paused cues were found."
 			
 		else if USER_CUE_MODE is "RUNNING" then
 			set threadCues to cues whose running is true
 			set dialogTitle to "Navigate " & (count of threadCues) & " Running Cues"
+			set noResultsMessage to "No running cues were found."
 			
 		else if USER_CUE_MODE is "AUDIO" then
 			set threadCues to cues whose q type is "Audio"
 			set dialogTitle to "Navigate " & (count of threadCues) & " Audio Cues"
+			set noResultsMessage to "No Audio cues were found."
 			
 		else if USER_CUE_MODE is "VIDEO" then
 			set threadCues to cues whose q type is "Video"
 			set dialogTitle to "Navigate " & (count of threadCues) & " Video Cues"
+			set noResultsMessage to "No Video cues were found."
 			
 		else if USER_CUE_MODE is "OUTPUT" then
 			set threadCues to {}
@@ -131,6 +139,7 @@ tell application id "com.figure53.Qlab.5"
 				end try
 			end repeat
 			set dialogTitle to "Navigate " & (count of threadCues) & " Output Cues"
+			set noResultsMessage to "No Audio, Fade or Mic cues were found above " & USER_THRESH & " dB on output " & USER_OUTPUT_COLUMN & "."
 			
 		else if USER_CUE_MODE is "COLOR" then
 			set refColor to (q color of selectedCue as text)
@@ -148,6 +157,7 @@ tell application id "com.figure53.Qlab.5"
 			end repeat
 			
 			set dialogTitle to "Navigate " & (count of threadCues) & " cues by color: " & refColor
+			set noResultsMessage to "No cues were found with color “" & refColor & "”."
 			
 		else
 			-- default: shared / related cues
@@ -178,10 +188,11 @@ tell application id "com.figure53.Qlab.5"
 			end if
 			
 			set dialogTitle to "Navigate " & (count of threadCues) & " Related Cues"
+			set noResultsMessage to "No related cues were found."
 		end if
 		
 		if (count of threadCues) = 0 then
-			my alertUser("No matching cues were found.")
+			my alertUser(noResultsMessage)
 			return
 		end if
 		

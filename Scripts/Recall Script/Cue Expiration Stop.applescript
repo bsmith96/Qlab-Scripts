@@ -13,7 +13,7 @@ set EXP_ACTION to "stop"
 -- Inicializa as Utilities
 --------------------------------------------------------------------------------
 set utils to my loadQLabUtilities()
-utils's runRecallForVersion("Tools:Cue Expiration Control.scpt", 5, "Cue Expiration")
+utils's runRecall("Tools:Cue Expiration Control.scpt")
 return EXP_RESULT
 
 on loadQLabUtilities()
@@ -35,7 +35,7 @@ property SCRIPT_ID : "qlab.recall.cue-expiration-stop"
 property SCRIPT_VERSION : "1.4.3"
 property SEPARATE_PROCESS : true
 property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Cue-Expiration"
-property QLAB_COMPATIBILITY : "5"
+property QLAB_COMPATIBILITY : "4, 5"
 property SCRIPT_DESCRIPTION : "Cue Expiration stop"
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"

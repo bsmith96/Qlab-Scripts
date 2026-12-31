@@ -12,7 +12,7 @@ global TARGET_LIST_NAME, CUE_TYPE, USE_DIRECT_SELECTION_TARGET, ADD_CUE_POPUP, C
 --set FADE_DOMAIN to "Slider" -- Slider, Decibel or Linear
 --set FADE_INTENSITY to 1.0 -- Parametric Curve only
 
-set TARGET_LIST_NAME to ""
+--set TARGET_LIST_NAME to ""
 set CUE_TYPE to "fade" -- "audio", "video", "start", "pause", "stop", "devamp", "fade"....
 --set USE_DIRECT_SELECTION_TARGET to true
 --set ADD_CUE_POPUP to true -- Choose destination

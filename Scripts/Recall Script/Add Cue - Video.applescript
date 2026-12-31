@@ -7,7 +7,7 @@ set EDIT_ONLY to true -- Run only in Edit mode
 
 global TARGET_LIST_NAME, CUE_TYPE, APPEND_TARGET_TO_NAME, ADD_CUE_POPUP, CREATE_LIST_IF_MISSING, SET_CUE_ARMED, SET_CUE_CONTINUE, SET_CUE_AUTOLOAD, SET_CUE_FLAGGED, SKIP_IF_DISARMED
 
-set TARGET_LIST_NAME to ""
+--set TARGET_LIST_NAME to ""
 set CUE_TYPE to "video" -- "audio", "video", "start", "pause", "stop", "devamp", "fade"....
 --set APPEND_TARGET_TO_NAME to true
 --set ADD_CUE_POPUP to true -- Choose destination

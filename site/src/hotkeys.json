@@ -1,0 +1,302 @@
+{
+  "Show Selection": {
+    "Show Selection": {
+      "4": "⌥⇧[",
+      "5": "⌥⇧["
+    }
+  },
+  "Startup Scripts": {
+    "Startup Scripts": {
+      "4": "⌥⇧=",
+      "5": "⌥⇧="
+    }
+  },
+  "Create Line Check Cues": {
+    "Create Line Check Cues": {
+      "4": "⌃⌥⇧K",
+      "5": "⌃⌥⇧K"
+    }
+  },
+  "Show Mode": {
+    "Show Mode": {
+      "4": "⌥⇧]",
+      "5": "⌥⇧]"
+    }
+  },
+  "Add Cue": {
+    "Add Cue - Group": {
+      "4": "0",
+      "5": "0"
+    },
+    "Add Cue - Start": {
+      "4": "1",
+      "5": "1"
+    },
+    "Add Cue - Stop": {
+      "4": "2",
+      "5": "2"
+    },
+    "Add Cue - Pause": {
+      "4": "3",
+      "5": "3"
+    },
+    "Add Cue - Load": {
+      "4": "4",
+      "5": "4"
+    },
+    "Add Cue - Devamp": {
+      "4": "5",
+      "5": "5"
+    },
+    "Add Cue - Target": {
+      "4": "6",
+      "5": "6"
+    },
+    "Add Cue - Fade Out": {
+      "4": "7",
+      "5": "7"
+    },
+    "Add Cue - Fade In": {
+      "4": "⇧7",
+      "5": "⇧7"
+    },
+    "Add Cue - Wait": {
+      "4": "8",
+      "5": "8"
+    },
+    "Add Cue": {
+      "4": "⌃0",
+      "5": "⌃0"
+    }
+  },
+  "Add Section Heading": {
+    "Add Section Heading": {
+      "4": "9",
+      "5": "9"
+    }
+  },
+  "Apply Cue Template": {
+    "Apply Cue Template": {
+      "4": "⌥⇧T",
+      "5": "⌥⇧T"
+    }
+  },
+  "Move to Cut List": {
+    "Move to Cut List": {
+      "4": "X",
+      "5": "X"
+    }
+  },
+  "Set Level": {
+    "Set level -2.5": {
+      "4": "⌥[",
+      "5": "⌥["
+    },
+    "Set level +2.5": {
+      "4": "⌥]",
+      "5": "⌥]"
+    },
+    "Set level +0 Absolute": {
+      "4": "⌃⌥\\",
+      "5": "⌃⌥\\"
+    },
+    "Set level delta": {
+      "4": "⌃\\",
+      "5": "⌃\\"
+    },
+    "Set level -10": {
+      "4": "⌃⌥[",
+      "5": "⌃⌥["
+    },
+    "Set level +10": {
+      "4": "⌃⌥]",
+      "5": "⌃⌥]"
+    }
+  },
+  "Level Normalize": {
+    "Level normalization": {
+      "4": "⌥⇧L",
+      "5": "⌥⇧L"
+    }
+  },
+  "QLab Multi Toggle": {
+    "Toggle Arm": {
+      "4": "A",
+      "5": "A"
+    },
+    "Toggle Autoload": {
+      "4": "L",
+      "5": "L"
+    },
+    "Toggle Skip If Disarmed": {
+      "4": "⌥A",
+      "5": "⌥A"
+    }
+  },
+  "Set Color": {
+    "Set color": {
+      "4": "⌥C",
+      "5": "⌥C"
+    }
+  },
+  "Sanitize Q Name": {
+    "Sanitize Q Name": {
+      "4": "⌃⌥⇧C",
+      "5": "⌃⌥⇧C"
+    }
+  },
+  "Renumber select cues": {
+    "Renumber select cues": {
+      "4": "⌥R",
+      "5": "⌥R"
+    }
+  },
+  "Trim Audio Silence": {
+    "Trim Audio Silence": {
+      "4": "⌃⌥T",
+      "5": "⌃⌥T"
+    }
+  },
+  "Navigate Cues": {
+    "Navigate Audio Cue": {
+      "4": "⌥1",
+      "5": "⌥1"
+    },
+    "Navigate Video Cue": {
+      "4": "⌥2",
+      "5": "⌥2"
+    },
+    "Navigate Paused Cue": {
+      "4": "⌥3",
+      "5": "⌥3"
+    },
+    "Navigate Loaded Cue": {
+      "4": "⌥4",
+      "5": "⌥4"
+    },
+    "Navigate Color Cue": {
+      "4": "⌥5",
+      "5": "⌥5"
+    },
+    "Navigate Output Cue": {
+      "4": "⌥6",
+      "5": "⌥6"
+    },
+    "Navigate Fade": {
+      "4": "⌥7",
+      "5": "⌥7"
+    },
+    "Navigate Running Cue": {
+      "4": "⌥8",
+      "5": "⌥8"
+    },
+    "Navigate Broken Cue": {
+      "4": "⌥9",
+      "5": "⌥9"
+    },
+    "Navigate": {
+      "4": "⌥0",
+      "5": "⌥0"
+    }
+  },
+  "SPLIT selected Audio Cue at waveform cursor": {
+    "SPLIT selected Audio Cue at waveform cursor": {
+      "4": "⌥⇧W",
+      "5": "⌥⇧W"
+    }
+  },
+  "Jump to End": {
+    "Jump to End": {
+      "4": "⌥J",
+      "5": "⌥J"
+    }
+  },
+  "Save New Version": {
+    "Save New Version": {
+      "4": "⌥⇧S",
+      "5": "⌥⇧S"
+    }
+  },
+  "Bundle & organize": {
+    "Bundle & organize": {
+      "4": "⌃⌥⇧S",
+      "5": "⌃⌥⇧S"
+    }
+  },
+  "Re-Target Files": {
+    "Re-Target Files": {
+      "4": "⌃⌥⇧R",
+      "5": "⌃⌥⇧R"
+    }
+  },
+  "Reveal target audio file in finder": {
+    "Reveal target audio file in finder": {
+      "4": "⌥⇧R",
+      "5": "⌥⇧R"
+    }
+  },
+  "Skip Disarmed Cues": {
+    "Skip Disarmed Cues": {
+      "4": "Space",
+      "5": "Space"
+    }
+  },
+  "Undo Go": {
+    "Undo Go": {
+      "4": "⇧Space",
+      "5": "⇧Space"
+    }
+  },
+  "Clean or Reset Cue Name": {
+    "Clean or Reset Cue Name": {
+      "4": "⌃⌥C",
+      "5": "⌃⌥C"
+    }
+  },
+  "Label files in use": {
+    "Label files in use": {
+      "4": "⌥⇧U",
+      "5": "⌥⇧U"
+    }
+  },
+  "Import and export csv": {
+    "Import and export csv": {
+      "4": "⌃⌥I",
+      "5": "⌃⌥I"
+    }
+  },
+  "Switch List Cue": {
+    "Switch List Cue 1": {
+      "4": "F1",
+      "5": "F1"
+    },
+    "Switch List Cue 2": {
+      "4": "F2",
+      "5": "F2"
+    },
+    "Switch List Cue 3": {
+      "4": "F3",
+      "5": "F3"
+    },
+    "Switch List Cue 4": {
+      "4": "F4",
+      "5": "F4"
+    },
+    "Switch List Cue 5": {
+      "4": "F5",
+      "5": "F5"
+    },
+    "Switch List Cue 6": {
+      "4": "F6",
+      "5": "F6"
+    },
+    "Switch List Cue 7": {
+      "4": "F7",
+      "5": "F7"
+    },
+    "Switch List Cue 8": {
+      "4": "F8",
+      "5": "F8"
+    }
+  }
+}

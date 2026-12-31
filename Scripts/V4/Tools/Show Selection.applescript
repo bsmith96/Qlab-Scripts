@@ -3,14 +3,14 @@ use scripting additions
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "1.3.2"
+property SCRIPT_VERSION : "1.3.4"
 property SCRIPT_DESCRIPTION : "Selects show cue lists or cast members and updates control cue targets."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts"
 property QLAB_COMPATIBILITY : "4"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
-property DEPENDENCIES : "Applescript Utilities.scpt 1.22.0+, ShowCuePicker (list input)"
+property DEPENDENCIES : "Applescript Utilities.scpt 1.23.1+, ShowCuePicker (list input)"
 
 -- Previous macOS annotation: "10.14.6+" -- Compatibility target; not runtime-tested
 -- Previous QLab annotation: "4.7+" -- Compatibility target; not runtime-tested
@@ -52,7 +52,7 @@ on run
 			set showMode to SHOW_SEL_MODE
 			set requestedRunMode to RUN_MODE_DEFAULT
 		on error
-			error "Update Applescript Utilities.scpt to version 1.22.0 or later."
+			error "Update Applescript Utilities.scpt to version 1.23.1 or later."
 		end try
 		if showMode is not in {"A", "B"} then error "Invalid SHOW_SEL_MODE. Use A or B."
 		set runMode to my resolveRunMode(showMode, requestedRunMode)
@@ -103,7 +103,7 @@ on loadQLabUtilities()
 		set linkedLib to QS_LINK_LIBRARY
 	end try
 	if linkedLib is not missing value then
-		linkedLib's requireLibraryVersion("1.22.0")
+		linkedLib's requireLibraryVersion("1.23.1")
 		return linkedLib
 	end if
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -113,7 +113,7 @@ on loadQLabUtilities()
 		set p to ((path to library folder from local domain as text) & rel) as alias
 	end try
 	set lib to load script p
-	if not (lib's requireLibraryVersion("1.22.0")) then error "Utilities 1.22.0 required"
+	if not (lib's requireLibraryVersion("1.23.1")) then error "Utilities 1.23.1 required"
 	return lib
 end loadQLabUtilities
 

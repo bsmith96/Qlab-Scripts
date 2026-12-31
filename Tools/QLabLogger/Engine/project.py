@@ -16,7 +16,7 @@ def resolve(url):
             continue
         if item and item[0]:
             p=Path(item[0])
-            if p.is_absolute() and p.suffix.lower()=='.qlab5' and p.is_file() and not p.is_symlink():
+            if p.is_absolute() and p.suffix.lower() in ('.qlab4', '.qlab5') and p.is_file() and not p.is_symlink():
                 return p
             break
     raise ValueError('Projeto indisponível')

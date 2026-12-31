@@ -25,16 +25,9 @@ emit_stream(){
  if [[ "${QLAB_MANAGER_STRUCTURED_LOG:-0}" != 1 ]]; then cat; return; fi
  while IFS= read -r line || [[ -n "$line" ]]; do emit "$level" "$category" "$line"; done
 }
-git_logged(){
- local log rc=0
- if [[ "${QLAB_MANAGER_STRUCTURED_LOG:-0}" != 1 ]]; then git "$@"; return; fi
- log="$(mktemp "$state/git-log.XXXXXX")"
- git "$@" 2>"$log" || rc=$?
- if [[ "$rc" == 0 ]]; then emit_stream INFO Git < "$log" >&2
- else emit_stream ERROR Git < "$log" >&2; fi
- rm -f "$log"
- return "$rc"
-}
+resources="$(cd "$(dirname "$0")" && pwd)"
+. "$resources/Runtime.sh"
+. "$resources/Github.sh"
 manifest=.qlab-manager-manifest.tsv
 [[ "$state" = /* && "$root" = /* && "$root" != / && "$root" != "$HOME" && "$root" != "$state" ]] || exit 2
 mkdir -p "$state"
@@ -167,9 +160,9 @@ stage_folder(){
   rel="${f#"$base"/}"; safe "$rel"
   case "/$rel" in */QLabExchange/*|*"/QLab Advanced Scripts Manager"*|*/Templates/*|*/.git/*|*"/Download and compile script.applescript"|*"/Download and compile script.scpt"|*"/Import scripts as cues or linked.applescript"|*"/Import scripts as cues or linked.scpt") continue;; esac
   # Keep the runtime paths shared by embedded Recalls and the Perl worker.
-  if [[ "$kind" == version && "$major" == 5 ]]; then
+  if [[ "$kind" == version && "$major" =~ ^[45]$ ]]; then
    case "$rel" in
-    "Tools/Cue Expiration/Update Cue Expiration.applescript"|"Tools/Cue Expiration/Cue Expiration Monitor.applescript"|"Tools/Cue Expiration/exp-engine.pl"|"Tools/Cue Expiration/exp-monitor.pl") rel="Tools/${rel##*/}" ;;
+    "Tools/Cue Expiration/Cue Expiration Control.applescript"|"Tools/Cue Expiration/Update Cue Expiration.applescript"|"Tools/Cue Expiration/Cue Expiration Monitor.applescript"|"Tools/Cue Expiration/exp-engine.pl"|"Tools/Cue Expiration/exp-monitor.pl") rel="Tools/${rel##*/}" ;;
    esac
   fi
   if [[ "$kind" == recall && "$f" != *.applescript && "$f" != *.scpt ]]; then continue; fi
@@ -177,8 +170,8 @@ stage_folder(){
   elif [[ "$f" == *.applescript ]]; then dest="${rel%.applescript}.scpt"
   elif [[ "$kind" == common && "$rel" == ShowCuePicker.swift ]]; then dest=ShowCuePicker
   elif [[ "$kind" == common && ( "$rel" == MediaTools.py || "$rel" == ShowControl.py ) ]]; then dest="$rel"
-  elif [[ "$f" == *.scpt || "$f" == *.app || "$f" == */r128x-cli ]]; then dest="$rel"
-  elif [[ "$kind" == version && "$major" == 5 && ( "$rel" == Tools/exp-engine.pl || "$rel" == Tools/exp-monitor.pl ) ]]; then dest="$rel"
+  elif [[ "$f" == *.scpt || "$f" == *.app || ( "$f" == */r128x-cli && "$source" != "$plan/input/Scripts" ) ]]; then dest="$rel"
+  elif [[ "$kind" == version && "$major" =~ ^[45]$ && ( "$rel" == Tools/exp-engine.pl || "$rel" == Tools/exp-monitor.pl ) ]]; then dest="$rel"
   else continue; fi
   if [[ "$kind" == version && "$major" =~ ^[45]$ ]]; then dest="V$major/$dest"; fi
   safe "$dest"
@@ -186,15 +179,16 @@ stage_folder(){
   [[ -z "$(lookup "$dest" "$plan/seen.tsv")" ]] || die "Destination collision: $dest"
   printf '%s\t%s\n' "$dest" "$sourceRel" >> "$plan/seen.tsv"
   mkdir -p "$(dirname "$plan/tree/$dest")"
-  h="$(hash "$f")"; old="$(lookup "$dest" "$plan/old.tsv")"
+  h="$(hash "$f")"
+  if [[ "$dest" == ShowCuePicker ]]; then h="$(sha "$resources/Native/ShowCuePicker")"; fi
+  old="$(lookup "$dest" "$plan/old.tsv")"
   if [[ -n "$old" ]]; then IFS=$'\t' read -r p oldsource oldhash <<< "$old"; else oldsource=-; oldhash=-; fi
   if [[ "$h" == "$oldsource" && -e "$root/$dest" && "$(hash "$root/$dest")" == "$oldhash" ]]; then
    ditto "$root/$dest" "$plan/tree/$dest"
    printf '%s\tREUSED\n' "$dest" >> "$plan/results.tsv"
   elif [[ "$kind" == common && "$rel" == ShowCuePicker.swift ]]; then
-   /usr/bin/swiftc -O "$f" -o "$plan/tree/$dest" >> "$plan/build.log" 2>&1 || die "ShowCuePicker build failed. Check the compiler log."
-   chmod 700 "$plan/tree/$dest"
-   printf '%s\tCOMPILED\n' "$dest" >> "$plan/results.tsv"
+   install -m 700 "$resources/Native/ShowCuePicker" "$plan/tree/$dest"
+   printf '%s\tCOPIED\n' "$dest" >> "$plan/results.tsv"
   elif [[ "$kind" != recall && "$f" == *.applescript ]]; then
    printf 'Compiling: %s\n' "$sourceRel" | tee -a "$plan/build.log" | emit_stream INFO Compilation
    compilerLog="$(mktemp "$plan/compiler.XXXXXX")"
@@ -255,12 +249,12 @@ snapshot_logger(){
 }
 stage_logger(){
  local src="$source/../Show Logger Runtime Source" stage="$plan/tree/$logger_rel" h old p oldsource oldhash f app log
- [[ "$major" == 5 && -f "$source/V5/Tools/Show Logger.applescript" ]] || return 0
+ [[ "$major" =~ ^[45]$ && -f "$source/V$major/Tools/Show Logger.applescript" ]] || return 0
  [[ -d "$src" ]] || die "Show Logger missing from this snapshot. Check Tools/QLabLogger in the repository, then choose Install / Update again."
- [[ -f "$plan/tree/V5/Tools/Show Logger.scpt" ]] || die "Show Logger action could not compile; runtime update not prepared."
- grep -Fq 'resolveLoggerRuntime' "$source/V5/Tools/Show Logger.applescript" || die "This Show Logger source predates managed runtime support. Choose a compatible source."
+ [[ -f "$plan/tree/V$major/Tools/Show Logger.scpt" ]] || die "Show Logger action could not compile; runtime update not prepared."
+ grep -Fq 'resolveLoggerRuntime' "$source/V$major/Tools/Show Logger.applescript" || die "This Show Logger source predates managed runtime support. Choose a compatible source."
  no_links "$src"
- h="$(hash "$src")"
+ h="$( { hash "$src"; sha "$resources/Native/marker-send"; sha "$resources/Native/midi"; } | shasum -a 256 | cut -d' ' -f1)"
  printf '%s\t%s\n' "$logger_rel" 'Tools/QLabLogger' >> "$plan/seen.tsv"
  old="$(lookup "$logger_rel" "$plan/old.tsv")"
  if [[ -n "$old" ]]; then IFS=$'\t' read -r p oldsource oldhash <<< "$old"; else oldsource=-; oldhash=-; fi
@@ -269,16 +263,14 @@ stage_logger(){
   ditto "$root/$logger_rel" "$stage"
   printf '%s\tREUSED\n' "$logger_rel" >> "$plan/results.tsv"
  else
-  /usr/bin/xcode-select -p >/dev/null 2>&1 || die "Show Logger requires Xcode Command Line Tools (Python 3, clang and Swift). Install them before preparing."
   mkdir "$stage"
   for f in "${logger_files[@]}"; do
    case "$f" in marker.c|OpenProject.applescript) continue;; esac
    install -m 600 "$src/$f" "$stage/$f"
   done
   log="$plan/show-logger-build.log"
-  if ! /usr/bin/python3 -B -c 'import sys; assert sys.version_info >= (3,9)' >"$log" 2>&1 ||
-     ! /usr/bin/clang -Os "$src/marker.c" -o "$stage/marker-send" >>"$log" 2>&1 ||
-     ! /usr/bin/osacompile -o "$stage/Show Logger Launcher.app" "$src/OpenProject.applescript" >>"$log" 2>&1; then
+  install -m 700 "$resources/Native/marker-send" "$resources/Native/midi" "$stage/"
+  if ! /usr/bin/osacompile -o "$stage/Show Logger Launcher.app" "$src/OpenProject.applescript" >>"$log" 2>&1; then
    cat "$log" >&2; die "Show Logger runtime build failed. Existing installation preserved."
   fi
   chmod 700 "$stage/marker-send"
@@ -286,7 +278,7 @@ stage_logger(){
   /usr/bin/plutil -replace CFBundleIdentifier -string com.antoniondc.showlogger.launcher "$app/Contents/Info.plist"
   /usr/bin/plutil -replace CFBundleURLTypes -json '[{"CFBundleURLName":"Show Logger","CFBundleURLSchemes":["qlabshowlogger"]}]' "$app/Contents/Info.plist"
   /usr/bin/codesign --force --sign - "$app" >>"$log" 2>&1
-  /usr/bin/python3 -B "$stage/control.py" --help >>"$log" 2>&1 || die "Show Logger runtime validation failed."
+  "$runtime/bin/python3" -B "$stage/control.py" --help >>"$log" 2>&1 || die "Show Logger runtime validation failed."
   printf '%s\tCOPIED\n' "$logger_rel" >> "$plan/results.tsv"
  fi
  printf '%s\t%s\t%s\n' "$logger_rel" "$h" "$(hash "$stage")" >> "$plan/new.tsv"
@@ -363,24 +355,17 @@ valid_repo(){ [[ "$1" =~ ^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(\.
 case "$action" in
  refs)
   origin=$1; valid_repo "$origin"
-  GIT_TERMINAL_PROMPT=0 git_logged -c http.lowSpeedLimit=100 -c http.lowSpeedTime=30 ls-remote --heads --tags -- "$origin" | awk '$2 ~ /^refs\/(heads|tags)\// && $2 !~ /\^\{\}$/ {print $2}' | LC_ALL=C sort -u
+  repo=${origin#https://github.com/}; repo=${repo%.git}
+  github_refs | LC_ALL=C sort -u
   ;;
  download)
   method=$1; ref=$2; origin=$3; tmp="$(mktemp -d "$state/source.XXXXXX")"
+  trap 'rm -rf "$tmp"; rmdir "$state/.lock"' EXIT
   if [[ "$method" == github ]]; then
    valid_repo "$origin"
    [[ -n "$ref" && "$ref" != -* ]] || die "Invalid branch or tag."
-   if [[ "$ref" == refs/heads/* || "$ref" == refs/tags/* ]]; then
-    git check-ref-format "$ref" || die "Invalid Git reference."
-    git init -q "$tmp/repo"
-    git -C "$tmp/repo" remote add origin "$origin"
-    GIT_TERMINAL_PROMPT=0 git_logged -C "$tmp/repo" -c http.lowSpeedLimit=100 -c http.lowSpeedTime=30 fetch --depth 1 origin "$ref"
-    git -C "$tmp/repo" checkout -q --detach FETCH_HEAD
-   else
-    git check-ref-format "refs/heads/$ref" || die "Invalid branch or tag."
-    GIT_TERMINAL_PROMPT=0 git_logged clone --depth 1 --single-branch --branch "$ref" -- "$origin" "$tmp/repo"
-   fi
-   src="$tmp/repo/Scripts"; revision="$(git -C "$tmp/repo" rev-parse HEAD)"
+   repo=${origin#https://github.com/}; repo=${repo%.git}
+   github_snapshot
   elif [[ "$method" == local ]]; then
    origin="${origin%/}"
    if [[ -d "$origin/Scripts" ]]; then src="$origin/Scripts"
@@ -405,13 +390,13 @@ case "$action" in
     cp "$shared/$helper" "$tmp/Scripts/$helper"
    done
   fi
-  if [[ -f "$src/V5/Tools/Show Logger.applescript" ]]; then
+  if [[ -f "$src/V5/Tools/Show Logger.applescript" || -f "$src/V4/Tools/Show Logger.applescript" ]]; then
    toolsDir="$(dirname "$src")/Tools"
    loggerSource="$toolsDir/QLabLogger"
    if [[ ! -e "$loggerSource" && ! -L "$loggerSource" ]]; then loggerSource="$toolsDir/Show Logger"; fi
    [[ ! -L "$toolsDir" && ! -L "$loggerSource" ]] || die "Show Logger source folders must not be links."
    if [[ -d "$loggerSource" && ! -L "$loggerSource" ]]; then snapshot_logger "$loggerSource" "$tmp/Show Logger Runtime Source"
-   else emit WARNING Dependencies "Missing Tools/QLabLogger (formerly Tools/Show Logger). Choose the full repository for QLab 5."; fi
+   else emit WARNING Dependencies "Missing Tools/QLabLogger (formerly Tools/Show Logger). Choose the full repository for Show Logger."; fi
   fi
   templateSource="$(dirname "$src")/Templates"
   if [[ -d "$templateSource" && ! -L "$templateSource" ]]; then
@@ -421,7 +406,10 @@ case "$action" in
     valid "$f"; ditto "$f" "$tmp/Templates/${f##*/}"
    done
   fi
-  echo "$revision" > "$tmp/revision"; echo "$tmp" > "$state/source-current.tmp"; mv "$state/source-current.tmp" "$state/source-current"; rm -f "$state/plan-current"
+  if [[ "$method" == github ]]; then rm -rf "$tmp/repo"; fi
+  echo "$revision" > "$tmp/revision"; echo "$tmp" > "$state/source-current.tmp"; mv "$state/source-current.tmp" "$state/source-current"
+  trap 'rmdir "$state/.lock"' EXIT
+  rm -f "$state/plan-current"
   emit SUCCESS "$log_category" "Source ready: $origin"
   emit INFO "$log_category" "Revision: $revision"
   emit INFO "$log_category" "No installed files changed."
@@ -439,23 +427,45 @@ case "$action" in
   : > "$plan/seen.tsv"; : > "$plan/results.tsv"; : > "$plan/failed.tsv"; : > "$plan/compile-errors.log"
   hash "$root" > "$plan/library.sha"
   prepare_templates
+  if [[ -f "$source/ShowCuePicker.swift" || -d "$source/../Show Logger Runtime Source" || -f "$source/Applescript Utilities.applescript" ]]; then
+   if [[ -f "$source/ShowCuePicker.swift" && ! -x "$resources/Native/ShowCuePicker" ]]; then
+    die "Missing native helpers. Use the packaged Manager or run BuildNative.sh Native in Source."
+   fi
+   ensure_runtime
+   mkdir "$plan/input"
+   ditto "$source" "$plan/input/Scripts"
+   if [[ -d "$source/../Show Logger Runtime Source" ]]; then
+    no_links "$source/../Show Logger Runtime Source"
+    ditto "$source/../Show Logger Runtime Source" "$plan/input/Show Logger Runtime Source"
+   fi
+   source="$plan/input/Scripts"
+   "$runtime/bin/python3" -IB "$resources/BindRuntime.py" "$plan/input" "$runtime"
+  fi
   printf '%s\n' "$major" > "$plan/isolated-layout"
   stage_folder "$source" common "$plan"; stage_folder "$source/V$major" version "$plan"
-  if [[ "$major" == 5 && ( -f "$source/V5/Tools/Update Cue Expiration.applescript" || -f "$source/V5/Tools/Cue Expiration/Update Cue Expiration.applescript" ) ]]; then
-   for helper in exp-engine.pl exp-monitor.pl; do
-    [[ -f "$plan/tree/V5/Tools/$helper" ]] || die "Cue Expiration dependency missing: $helper"
-    /usr/bin/perl -c "$plan/tree/V5/Tools/$helper" || die "Invalid Cue Expiration dependency: $helper"
+  if [[ "$major" =~ ^[45]$ && ( -f "$source/V$major/Tools/Update Cue Expiration.applescript" || -f "$source/V$major/Tools/Cue Expiration/Update Cue Expiration.applescript" ) ]]; then
+   helpers=(exp-engine.pl)
+   if [[ "$major" == 5 ]]; then helpers+=(exp-monitor.pl)
+   else
+    [[ -f "$plan/tree/V4/Tools/Cue Expiration Monitor.scpt" ]] || die "QLab 4 expiration monitor missing."
+   fi
+   for helper in "${helpers[@]}"; do
+    [[ -f "$plan/tree/V$major/Tools/$helper" ]] || die "Cue Expiration dependency missing: $helper"
+    /usr/bin/perl -c "$plan/tree/V$major/Tools/$helper" || die "Invalid Cue Expiration dependency: $helper"
    done
   fi
+  logger_rel="V$major/Tools/Show Logger Runtime"
   stage_logger
   if [[ "$major" =~ ^[45]$ && -f "$source/Applescript Utilities.applescript" ]]; then
    util="$plan/tree/Applescript Utilities.scpt"
-   [[ -f "$util" ]] && /usr/bin/osadecompile "$util" | grep 'on versionedLibraryFile(' >/dev/null || die "Choose a source with version-aware Utilities 1.10.0 or newer."
+   [[ -f "$util" ]] || die "Could not compile Applescript Utilities.applescript. No files were installed. See $plan/build.log"
+   /usr/bin/osadecompile "$util" | grep 'on versionedLibraryFile(' >/dev/null || die "Choose a source with version-aware Utilities 1.10.0 or newer."
    touch "$plan/isolated-utilities"
   fi
   if [[ "$recall" == yes ]]; then
    if [[ -d "$source/Recall Script" ]]; then stage_folder "$source/Recall Script" recall "$plan"; elif [[ -d "$source/Recall Scripts" ]]; then stage_folder "$source/Recall Scripts" recall "$plan"; fi
   else emit INFO Compilation "Recall Scripts excluded; previously installed copies preserved."; fi
+  if [[ "$source" == "$plan/input/Scripts" ]]; then rm -rf "$plan/input"; fi
   while IFS=$'\t' read -r rel sourcehash newhash; do
    old="$(lookup "$rel" "$plan/old.tsv")"; actual="$(hash "$root/$rel")"
    if [[ "$actual" == - ]]; then status=NEW
@@ -490,6 +500,7 @@ case "$action" in
  apply)
   adopt=${1:-no}; [[ -f "$state/plan-current" ]] || die "Prepare first."
   plan="$(cat "$state/plan-current")"; [[ -z "${2:-}" || "$plan" == "$2" ]] || die "Reviewed plan was replaced. Prepare and review again."; expected="$(cat "$plan/library.sha")"; no_links "$root"
+  if [[ -f "$plan/isolated-layout" && "$(cat "$plan/isolated-layout")" == 4 ]]; then logger_rel="V4/Tools/Show Logger Runtime"; fi
   if [[ -f "$plan/activated" ]]; then
    tx="$(cat "$plan/activated")"
    [[ "$tx" == "$(cat "$state/last-transaction")" && "$(hash "$root")" == "$(cat "$tx/after.sha")" ]] || die "Library changed after activation."
@@ -506,10 +517,24 @@ case "$action" in
    case "$utilStatus" in
     ADOPT|UPDATE|NEW|UNCHANGED) ;;
     LEGACY) [[ "$adopt" == yes ]] || die "Review and adopt the shared Utilities before installing versioned scripts." ;;
-    *) die "Resolve the shared Utilities conflict or compilation failure first." ;;
+    CONFLICT)
+     utilName="Applescript Utilities.scpt"
+     reason="Installation blocked. $utilName differs from the last managed installation."
+     if cmp -s "$root/$utilName" "$plan/tree/$utilName"; then
+      die "$reason It matches the selected build. To reinstall, back up the file outside the library, move the original out and prepare a new plan."
+     fi
+     revision="$(cat "$(cat "$state/source-current")/revision" 2>/dev/null || true)"
+     case "$revision" in
+      "Local snapshot "*) hint="Check the Local path and compare the installed file with the Local Folder build." ;;
+      ?*) hint="This plan uses GitHub. For unpublished changes, select Local Folder and set Local path to your repository." ;;
+      *) hint="Check the selected source and compare it with the installed file." ;;
+     esac
+     die "$reason $hint Preserve local edits before reinstalling. No files were changed." ;;
+    COMPILE_FAILED) die "Could not compile Applescript Utilities.applescript. No files were installed. See $plan/build.log" ;;
+    *) die "Applescript Utilities.scpt is missing from the update plan or has an unsupported status. Check the source and prepare a new plan." ;;
    esac
   fi
-  for dependency in "$logger_rel" V5/Tools/exp-engine.pl V5/Tools/exp-monitor.pl; do
+  for dependency in "$logger_rel" V5/Tools/exp-engine.pl V5/Tools/exp-monitor.pl V4/Tools/exp-engine.pl "V4/Tools/Cue Expiration Monitor.scpt"; do
    dependencyStatus="$(awk -F '\t' -v p="$dependency" '$2==p{print $1}' "$plan/plan.tsv")"
    case "$dependencyStatus" in
     CONFLICT) die "Resolve dependency conflict before applying: $dependency" ;;

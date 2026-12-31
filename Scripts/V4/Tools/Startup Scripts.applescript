@@ -214,7 +214,7 @@ on recallConfig(workspaceID)
                 end try
             end if
             -- Reveal the Memo in its actual parent list.
-            set current cue list to parent list of cue id configID
+            set current cue list to my containingCueList(cue id configID)
             set selected to {cue id configID}
         end tell
     end tell
@@ -276,3 +276,14 @@ on checkedFile(p)
 	if realFile contains "/Startup Scripts." then error "Recursive startup is not allowed."
 	return realFile
 end checkedFile
+
+-- QLab 4 dictionaries may lack the parent list property.
+on containingCueList(sourceCue)
+	tell application id "com.figure53.QLab.4"
+		set containerCue to sourceCue
+		repeat while (q type of containerCue) is not in {"Cue List", "Cart", "Cue Cart"}
+			set containerCue to parent of containerCue
+		end repeat
+		return containerCue
+	end tell
+end containingCueList

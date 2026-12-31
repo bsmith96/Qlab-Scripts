@@ -1,0 +1,22 @@
+---
+
+import {steps,goals} from './learn'
+const docs=import.meta.env.BASE_URL+'docs/'
+---
+<section class="wrap welcome" id="start">
+<h1>QLab Advanced Scripts</h1>
+<p class="lead">Build cues, adjust levels and prepare shows in QLab 4 and 5 with AppleScript tools you can reuse across projects.</p>
+<div class="learn">
+<div>
+<h2>Your first Fade</h2>
+<p>A script performs an action. A Recall is a Script Cue that calls the script with preset options. In this exercise, you’ll create a Fade Out without starting audio playback.</p>
+<ol>{steps.map((step,i)=><li><a href={docs+step.slug+'/'}><small>0{i+1}</small><span><strong>{step.en} →</strong>{step.detail.en}</span></a></li>)}</ol>
+</div>
+<aside id="guides">
+<h2>What would you like to do?</h2>
+{goals.map(([en,links])=><div><strong>{en}</strong>
+{links.map(([slug,en])=><a href={slug.startsWith('#')?slug:docs+slug+(slug.includes('#')?'':'/')}>{en}</a>)}</div>)}
+</aside>
+</div>
+<p class="practice"><strong>Before testing</strong> Use a saved rehearsal copy with isolated outputs. Some scripts send GO, stop running cues or change media paths.</p>
+</section>

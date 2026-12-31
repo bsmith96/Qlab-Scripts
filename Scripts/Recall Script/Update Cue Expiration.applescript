@@ -36,6 +36,6 @@ property SCRIPT_DESCRIPTION : "Indexes cues marked EXP:: TRUE and their targets 
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Cue-Expiration"
-property QLAB_COMPATIBILITY : "5"
+property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.11.0+, Update Cue Expiration.scpt"

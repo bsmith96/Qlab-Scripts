@@ -1,0 +1,17 @@
+{
+  "name": "qlab-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node tools/check-pages.mjs",
+    "preview": "astro preview",
+    "sync:wiki": "node tools/sync-wiki.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "astro": "^6.4.8",
+    "lucide-astro": "^0.556.0"
+  }
+}

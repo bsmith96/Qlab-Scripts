@@ -1,0 +1,5 @@
+<script is:inline>
+let theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'
+try{theme=localStorage.getItem('qlab-theme')||theme}catch{}
+document.documentElement.dataset.theme=theme
+</script>

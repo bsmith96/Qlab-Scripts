@@ -1,0 +1,16 @@
+---
+import {Sun,Moon} from 'lucide-astro'
+---
+<button class="theme" aria-label="Dark mode" title="Theme"><Sun size={18}/><Moon size={18}/></button>
+<script>
+const control=document.querySelector<HTMLButtonElement>('.theme')!
+function apply(dark:boolean){
+ document.documentElement.dataset.theme=dark?'dark':'light'
+ control.setAttribute('aria-pressed',String(dark))
+}
+apply(document.documentElement.dataset.theme==='dark')
+control.onclick=()=>{
+ apply(document.documentElement.dataset.theme!=='dark')
+ try{localStorage.setItem('qlab-theme',document.documentElement.dataset.theme!)}catch{}
+}
+</script>

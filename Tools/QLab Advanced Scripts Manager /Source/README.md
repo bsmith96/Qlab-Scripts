@@ -1,6 +1,14 @@
+## Manager 0.1.28 — instalação no macOS Sequoia
+
+Com o QLab instalado, use **Overview → Install / Update**. A primeira preparação requer internet mesmo com **Local Folder**. O Manager verifica os arquivos com SHA-256 antes de extrair [Python 3.12](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215), [FFmpeg e FFprobe](https://github.com/eugeneware/ffmpeg-static/releases/tag/b6.1.1) em `~/Library/Application Support/QLab Advanced Scripts Manager/runtime/`. No Apple Silicon são cerca de 57 MB de download e 151 MB em disco. As próximas preparações reutilizam esses arquivos. Preserve essa pasta para os scripts e backups que dependem dela, inclusive após desinstalar a biblioteca.
+
+O Manager consulta branches e tags públicas pela API do GitHub e baixa o ZIP da referência selecionada. O limite da API pode afetar **Refresh**. Para repositórios privados, use **Local Folder** com o repositório completo. A preparação adapta os caminhos em cópias temporárias dos scripts e usa o filtro EBU R128 do FFmpeg na normalização. A precisão pode diferir do antigo r128x-cli.
+
+**Settings → Develop Mode…** oferece o instalador da Apple para quem deseja desenvolver. A instalação normal usa os executáveis universais ShowCuePicker, marker-send e midi da versão do Manager. Para alterar esses componentes, reconstrua o app com `bash Build.sh` na pasta Source. Para executar o backend diretamente do código-fonte, gere os auxiliares com `bash BuildNative.sh Native`. Os scripts do QLab continuam dependendo do dicionário da versão do QLab instalada e das permissões do macOS.
+
 ## 0.1.21 — Managed Show Logger and Cue Expiration dependencies
 
-The Manager stages the two Perl helpers and the Show Logger runtime in the reviewed library plan for QLab 5. It builds the marker helper and URL launcher locally using macOS Command Line Tools; Python 3.9+, clang and Swift are required. Choose the complete repository containing Scripts and Tools. Missing or invalid dependencies stop preparation; existing installations remain unchanged. QLab may stay open during installation. Stop Show Logger recording and avoid running scripts while applying changes. The runtime lives at `V5/Tools/Show Logger Runtime` and is included in the same manifest, upgrade, uninstall and rollback. Existing Show Logger recordings, Sessions and customized exports.json in Application Support are not replaced or removed. Defaults apply if no exports.json exists. The standalone installation remains supported as fallback. Workspace-specific OSC configuration is still manual. The URL launcher is registered after apply/rollback.
+The Manager stages the two Perl helpers and the Show Logger runtime in the reviewed library plan for QLab 5. Manager 0.1.26 includes native helpers, provisions Python and builds the URL launcher with osacompile. Choose the complete repository containing Scripts and Tools. Missing or invalid dependencies stop preparation; existing installations remain unchanged. QLab may stay open during installation. Stop Show Logger recording and avoid running scripts while applying changes. The runtime lives at `V5/Tools/Show Logger Runtime` and is included in the same manifest, upgrade, uninstall and rollback. Existing Show Logger recordings, Sessions and customized exports.json in Application Support are not replaced or removed. Defaults apply if no exports.json exists. The standalone installation remains supported as fallback. Workspace-specific OSC configuration is still manual. The URL launcher is registered after apply/rollback.
 
 ## Installing QLab 4 and 5 together
 
@@ -10,7 +18,7 @@ V4/ and V5/ contain the version-specific actions. Existing flat files are retain
 
 # QLab Advanced Scripts Manager — 0.1.20 (development preview)
 
-Aplicativo AppleScriptObjC/AppKit com backend de utilitários nativos do macOS (Bash, Git, osacompile, ditto e shasum). Não necessita Python ou Swift para executar.
+Aplicativo AppleScriptObjC/AppKit com backend de utilitários nativos do macOS (Bash, curl, osacompile, ditto e shasum). Não necessita Python ou Swift para executar.
 
 ## Workspace na versão 0.1.20
 
@@ -41,13 +49,13 @@ Mantenha as workspaces editáveis .qlab5 diretamente em Templates. O Manager ver
 
 ## Importar na aba Workspace
 
-Abra uma workspace de teste salva no QLab 5, em Edit Mode e sem cues ativas. Escolha a lista e a posição de inserção. As Script Cues exigem licença.
+Abra uma workspace de teste salva no QLab 4.7 ou 5, em Edit Mode e sem cues ativas. Escolha a lista e a posição de inserção. As Script Cues exigem licença.
 
 - **Import Recalls…** lê os fontes .applescript da pasta Recall Script instalada no usuário.
 - **Import Files…** permite seleção múltipla. O código de um .applescript é incorporado. Um .scpt fica vinculado, mesmo se houver um Recall de nome igual. Dentro da biblioteca o caminho é relativo ao usuário. Fora da biblioteca o caminho é absoluto. Mover o arquivo pode quebrar o vínculo.
 - Revise os nomes e confirme a criação apenas para scripts confiáveis. O Manager ignora Script Cues de mesmo nome e usa a Utilities instalada para gerar as notas quando disponível. Um campo SEPARATE_PROCESS nas notas não altera a configuração do Inspector.
 - Quando há um arquivo em disco, o Manager copia a última versão salva da workspace para Application Support. Alterações pendentes em memória não fazem parte dessa cópia. Se a criação falhar, verifique as cues já criadas e a última cue antes de salvar. O aplicativo não envia GO e não salva a workspace.
-- A atualização exige QLab 5 em Edit Mode, sem cues ativas. Preserve as anotações pessoais fora do bloco de metadados que começa por SCRIPT_VERSION. O Manager mantém ID, número, nome e triggers e não salva automaticamente.
+- A atualização exige QLab 4.7 ou 5 em Edit Mode, sem cues ativas. Preserve as anotações pessoais fora do bloco de metadados que começa por SCRIPT_VERSION. O Manager mantém ID, número, nome e triggers e não salva automaticamente.
 
 ## Histórico da versão 0.1.4
 
@@ -60,7 +68,7 @@ Abra uma workspace de teste salva no QLab 5, em Edit Mode e sem cues ativas. Esc
 ## Funcionalidades mantidas da versão 0.1.3
 
 - Overview: cartões de biblioteca instalada, versão do QLab e quantidade de alterações encontradas; origem, destino, relatório e último backup. Install / Update reúne download (ou snapshot local) e preparação; o mesmo botão passa a Apply Reviewed Update quando existe uma revisão disponível.
-- Workspace: permite importar, inspecionar e atualizar Script Cues do QLab 5.
+- Workspace: permite importar, inspecionar e atualizar Script Cues do QLab 4.7 ou 5.
 - Settings: origem GitHub ou Local Folder, campos condicionais, seleção de branches e tags reais (com Refresh), versão de pacote automática ou manual, Include Recall Scripts e Show Log tab. As preferências são salvas no domínio NSUserDefaults do Manager. Por padrão: GitHub, https://github.com/antoniondc/Qlab-Scripts.git, master, versão automática, Recall Scripts incluídos e Log oculto.
 - Log: console opcional com saída das operações ao longo da execução, incluindo compilação, falhas e backups. Arquivos de log ficam em ~/Library/Application Support/QLab Advanced Scripts Manager/operation.* mesmo quando a aba estiver oculta. Open Logs Folder abre essa pasta. O console exibe a sessão atual; arquivos anteriores podem ser consultados na pasta.
 - Recovery: restauração do último backup e Uninstall em vermelho. A desinstalação apresenta uma lista de remoção e exige confirmação. Arquivos locais, modificados, não gerenciados e workspaces não são removidos.
@@ -93,8 +101,8 @@ O comportamento de 0.1.2 foi preservado: o executável é copiado para seu camin
 - Não foram validados nesta sessão: conteúdo da área de transferência de Copy Errors, exportação de todos os registros e comportamento de Auto-scroll durante uma compilação longa. Na 0.1.3 foram validados também Settings, branch/tag em Git de teste, confirmação de instalação, aplicação em biblioteca temporária e preview de Uninstall.
 - Tests/source-and-templates.sh verifica a seleção da origem e os templates por versão.
 - Tests/partial-compilation.sh: compila após falhas, preserva versões gerenciadas e legadas e instala somente scripts válidos.
-- Tests/settings-and-git.sh: repositório Git local isolado com redirecionamento de URL, distingue branch/tag com mesmo nome, filtra tag anotada, testa Recall opcional, recusa plano obsoleto, desinstala e restaura. O acesso ao GitHub real não foi validado neste ambiente.
-- Workspace: QLab 5 em /Applications/QLab.app. O recurso continua experimental e não foi validado em uma workspace real. Bloqueia Show Mode e cues ativas, revalida identidade e código antes de escrever.
+- Tests/settings-and-git.sh: respostas HTTPS simuladas com arquivos ZIP locais, distingue branch/tag com mesmo nome, filtra tag anotada, testa Recall opcional, recusa plano obsoleto, desinstala e restaura. O acesso ao GitHub real não foi validado neste ambiente.
+- Workspace: QLab 4.7 ou 5. Com as duas versões abertas, selecione a versão manualmente em Settings. Na V4, o Manager preserva Run in separate process. O recurso continua experimental e não foi validado em uma workspace real. Bloqueia Show Mode e cues ativas, revalida identidade e código antes de escrever.
 - O instalador não atualiza automaticamente uma workspace ativa. A biblioteca compartilhada requer todas as versões de QLab fechadas para Uninstall ou Restore.
 - O manifesto registra caminho relativo e hashes da origem e do item instalado. Gerencia scripts compilados, fontes Recall, .app e r128x-cli. Templates e áudio auxiliar são copiados à parte e preservados em desinstalações.
 - Não há merge de valores de globais, migração por SCRIPT_ID, remoção de cues ou version lock por espetáculo nesta versão. Não há contagem remota antes de preparar uma origem.

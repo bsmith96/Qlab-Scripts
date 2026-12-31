@@ -6,7 +6,7 @@ global SHOW_NOTIFICATIONS, EDIT_ONLY
 --set SHOW_NOTIFICATIONS to false
 
 global TARGET_LIST_NAME, MEMO_AUTO_CONTINUE, HEADING_POSITION, SECTION_NAME
-set TARGET_LIST_NAME to ""
+--set TARGET_LIST_NAME to ""
 --set MEMO_AUTO_CONTINUE to true
 --set HEADING_POSITION to "after" -- "after", "before", "section"
 --set SECTION_NAME to "==== New Section ===="

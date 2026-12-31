@@ -727,6 +727,20 @@ let pinnedWave=null,renderedWave=null
 function waveMatches(s){
  return !pinnedWave || (s?.wave?.id===pinnedWave.id && s.wave.clip===pinnedWave.clip)
 }
+// Keep the OSC sample intact. Interpolate first, then wrap all views together.
+function playbackAt(c,dt=0){
+ const raw=Number(c.elapsed)+(c.paused?0:dt)
+ const period=Number(c.loopPeriod)
+ if(!(period>0&&Number.isFinite(period)&&Number.isFinite(raw)&&raw>=0))
+  return {...c,elapsed:raw}
+ const infinite=c.loopCount===null
+ const pass=Math.floor(raw/period+1e-10)
+ const finished=!infinite&&pass>=c.loopCount
+ const iteration=finished?c.loopCount:pass+1
+ return {...c,duration:period,elapsed:finished?period:Math.max(0,raw-pass*period),
+  loopLabel:'↻ '+iteration+'/'+(infinite?'∞':c.loopCount),
+  repeating:infinite||iteration<c.loopCount}
+}
 function displayedWave(s){
  if(!pinnedWave)return s.wave
  const active=s.active?.find(c=>c.id===pinnedWave.id)
@@ -1026,8 +1040,10 @@ function paintWave(s,dt){
  if(canvas.height!==height)canvas.height=height
  const {left,zoom}=waveView
  const playing=s.active?.find(x=>x.id===w.id)
- const t=Math.min(w.length,Number(w.elapsed)+(playing&&!playing.paused?dt:0))
- const x=w.length?Math.round(width*(t/w.length-left)*zoom):0
+ const loop=playing?.loopPeriod?playbackAt(playing,dt):null
+ const length=loop?.duration??w.length
+ const t=loop?.elapsed??Math.min(length,Number(w.elapsed)+(playing&&!playing.paused?dt:0))
+ const x=length?Math.round(width*(t/length-left)*zoom):0
  const key=[left,zoom,width,height].join('/')
  if(waveRaster?.key!==key||waveRaster.peaks!==w.peaks){
   const layers=['#8799ab','#4cce87'].map(color=>{
@@ -1055,7 +1071,7 @@ function paintWave(s,dt){
  }
  const line=Math.ceil(2*devicePixelRatio)
  if(x>=0&&x<=width){ctx.fillStyle='#fff';ctx.fillRect(Math.min(x,width-line),0,line,height)}
- $('waveTitle').textContent=w.name+'   ·   '+stamp(t)+'   /   −'+stamp(w.length-t)
+ $('waveTitle').textContent=w.name+(loop?.loopLabel?'   '+loop.loopLabel:'')+'   ·   '+stamp(t)+'   /   −'+stamp(length-t)
 }
 new ResizeObserver(()=>{if(state&&tab==='show'&&wave)paintWave(state,0)}).observe($('peaks'))
 function render(id,items){
@@ -1502,12 +1518,13 @@ function timerGrid(area,items){
  return items.slice(0,visible)
 }
 function updateMoreTimers(){
-  const details=hiddenTimers.map(x=>x.num+'  '+x.name+'   '+secondsText(x.duration>0?Math.max(0,x.duration-x.elapsed):null)).join('\n')
+  const details=hiddenTimers.map(x=>x.num+'  '+x.name+' '+(x.loopLabel||'')+'   '+secondsText(x.duration>0?Math.max(0,x.duration-x.elapsed):null)).join('\n')
   const text=$('moreTimers').querySelector('p')
   if(text.textContent!==details)text.textContent=details
   if(!details)$('moreTimers').close()
 }
-function clocks(items){
+function clocks(items,dt=0){
+ items=items.map(c=>playbackAt(c,dt))
  const area=$('timers'), threshold=Number($('warning').value)
  if(touchUI)items=timerGrid(area,items)
  area.style.setProperty('--cards',Math.max(1,Math.ceil(items.length/2)))
@@ -1521,11 +1538,11 @@ function clocks(items){
    card.innerHTML='<strong></strong><small>REMAINING</small><b></b><progress max="1"></progress><span></span>'
   }
   const left=x.duration>0?Math.max(0,x.duration-x.elapsed):null
-  const warn=threshold>0&&left!==null&&left<=threshold&&!x.paused
+  const warn=!x.repeating&&threshold>0&&left!==null&&left<=threshold&&!x.paused
   card.classList.toggle('ending',warn)
   const [title,label,big,progress,elapsed]=card.children
   title.textContent=(x.paused?'Ⅱ ':'▶ ')+x.num+'  '+x.name
-  label.textContent=x.paused?'PAUSED':warn?'ENDING':'REMAINING'
+  label.textContent=(x.paused?'PAUSED':warn?'ENDING':'REMAINING')+(x.loopLabel?'  '+x.loopLabel:'')
   big.textContent=secondsText(left)
   progress.value=x.duration>0?x.elapsed/x.duration:0
   elapsed.textContent='Elapsed '+secondsText(Math.floor(x.elapsed))+'   /   '+secondsText(x.duration)
@@ -1541,7 +1558,7 @@ function clocks(items){
   }
   const label='+'+hiddenTimers.length+' more'
   if(more.textContent!==label)more.textContent=label
-  more.classList.toggle('ending',hiddenTimers.some(x=>!x.paused&&x.duration>0&&x.duration-x.elapsed<=threshold&&threshold>0))
+  more.classList.toggle('ending',hiddenTimers.some(x=>!x.repeating&&!x.paused&&x.duration>0&&x.duration-x.elapsed<=threshold&&threshold>0))
  }
  for(const card of old.values())card.remove()
  $('emptyTime').hidden=items.length>0
@@ -1978,12 +1995,14 @@ function elapsed(){
   const x=active.get(row.dataset.id),c=rows.get(row.dataset.id)
   if(!x||!c)continue
   const dt=x.paused?0:Math.min(1.2,(performance.now()-state.received)/1000)
-  const durations=[c.preWait,x.duration??c.duration,c.postWait]
+  const waiting=c.preWait>x.preWaitElapsed&&x.elapsed===0
+  const loop=x.loopPeriod?playbackAt(x,waiting?0:dt):null
+  const durations=[c.preWait,loop?.duration??x.duration??c.duration,c.postWait]
   const times=[x.preWaitElapsed,x.elapsed,x.postWaitElapsed]
   durations.forEach((length,i)=>{
    const cell=row.children[i+3],mode=counterModes[i]
    const moving=i===0?times[0]<length&&!(times[1]>0):i===1?!(durations[0]>times[0]&&times[1]===0):times[2]>0
-   const t=Math.min(length,Number(times[i])+(moving?dt:0))
+   const t=i===1&&loop?loop.elapsed:Math.min(length,Number(times[i])+(moving?dt:0))
    const valid=length>0&&Number.isFinite(t)&&times[i]!=null
    cell.textContent=stamp(valid?(mode===1?t:length-t):length)
    cell.classList.toggle('progressing',valid)
@@ -2014,7 +2033,7 @@ function frame(now){
  if(!state.active?.length)return
  const dt=Math.min(1.2,Math.max(0,(now-state.received)/1000))
  if(tab==='show'){elapsed();if(wave)paintWave(state,dt)}
- if(tab==='time')clocks(state.active.filter(c=>c.elapsed!=null).map(c=>({...c,elapsed:c.elapsed+(c.paused?0:dt)})))
+ if(tab==='time')clocks(state.active.filter(c=>c.elapsed!=null),dt)
 }
 requestAnimationFrame(frame)
 function dbText(value){return value<=-120?'−∞ dB':value.toFixed(1)+' dB'}

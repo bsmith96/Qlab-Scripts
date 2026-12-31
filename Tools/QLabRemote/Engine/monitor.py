@@ -66,6 +66,22 @@ def optional_time(read,key):
         return value if math.isfinite(value) and value>0 else 0
     except (ValueError,TypeError,OSError,KeyError):return 0
 
+def audio_loop(read,path,duration):
+    """Return the period of whole-cue repeats, in playback seconds."""
+    try:
+        infinite=read(path+'/infiniteLoop') in (True,1)
+        count=1 if infinite else int(read(path+'/playCount'))
+        if not infinite and count<=1:return {}
+        period=optional_time(read,path+'/currentDuration') if not duration else float(duration)
+        if not infinite or not (0<period<1e9):
+            span=float(read(path+'/endTime'))-float(read(path+'/startTime'))
+            period=span/float(read(path+'/rate'))
+        if 0<period<1e9:
+            return dict(loopPeriod=period,loopCount=None if infinite else count)
+    except (ValueError,OSError,TypeError,KeyError,ZeroDivisionError,OverflowError):
+        pass
+    return {}
+
 def waveform(media):
     source=media['file']
     path=Path(unquote(urlsplit(source).path) if source.startswith('file:') else source)

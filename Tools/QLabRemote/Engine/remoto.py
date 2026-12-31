@@ -393,6 +393,9 @@ def run(d):
                 path='/cue_id/'+sc.uid(c['id'])
                 try:c.update(elapsed=read(path+'/actionElapsed'),duration=read(path+'/currentDuration'),paused=read(path+'/isPaused'))
                 except (ValueError,OSError):continue
+                if c['type']=='Audio' and d.get('tab') in ('show','time'):
+                    import monitor
+                    c.update(monitor.audio_loop(read,path,c['duration']))
                 if d.get('tab')=='show':
                     for prop in ('preWaitElapsed','postWaitElapsed'):
                         try:c[prop]=read(path+'/'+prop)

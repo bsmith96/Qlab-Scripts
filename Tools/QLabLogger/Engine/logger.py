@@ -1,4 +1,4 @@
-"""QLab 5 Show Logger. No transport commands."""
+"""QLab 4/5 Show Logger. No transport commands."""
 import subprocess, struct, argparse, csv, datetime, getpass, json, os, re, select, socket, sqlite3, sys, time
 from pathlib import Path
 from contextlib import ExitStack, closing
@@ -9,6 +9,9 @@ import session_notes
 import timing
 from event_writer import Writer, INSERT
 from wire import Stream, message, decode
+
+# Manager installs one runtime per major. Standalone installations remain V5.
+QLAB_MAJOR = 4 if Path(__file__).resolve().parents[2].name == 'V4' else 5
 
 ROOT = Path.home() / 'Documents' / 'QLab Logs'
 now = time.monotonic
@@ -76,8 +79,8 @@ def options():
 def project_path(ws):
     if not re.fullmatch('[a-zA-Z0-9-]+',ws):
         return None
-    script = f'''if not (application id "com.figure53.QLab.5" is running) then return ""
-    tell application id "com.figure53.QLab.5"
+    script = f'''if not (application id "com.figure53.QLab.{QLAB_MAJOR}" is running) then return ""
+    tell application id "com.figure53.QLab.{QLAB_MAJOR}"
         set matches to every workspace whose unique id is "{ws}"
         if (count matches) is not 1 then return ""
         return path of item 1 of matches
@@ -86,7 +89,7 @@ def project_path(ws):
         value = subprocess.check_output(['/usr/bin/osascript','-e',script],
             timeout=3,stderr=subprocess.DEVNULL,text=True).rstrip('\n')
         path = Path(value)
-        if path.is_absolute() and path.suffix.lower()=='.qlab5' and path.exists():
+        if path.is_absolute() and path.suffix.lower()==f'.qlab{QLAB_MAJOR}' and path.exists():
             return path
     except (OSError,subprocess.SubprocessError):
         pass
@@ -131,8 +134,8 @@ def export(path, preview=False, flags=None, workspace_file=None):
 def marker_ids(ws):
     if not re.fullmatch('[A-Za-z0-9-]{1,100}',ws):
         return set()
-    script=f'''if not (application id "com.figure53.QLab.5" is running) then return ""
-    tell application id "com.figure53.QLab.5"
+    script=f'''if not (application id "com.figure53.QLab.{QLAB_MAJOR}" is running) then return ""
+    tell application id "com.figure53.QLab.{QLAB_MAJOR}"
         tell (first workspace whose unique id is "{ws}")
             set ids to uniqueID of every cue whose q type is "Script" and script source contains "qlab.recall.show-logger-marker"
             set AppleScript's text item delimiters to linefeed
@@ -814,10 +817,26 @@ class Inputs:
                     log.add('MIDI',item.get('event','error' if 'error' in item else 'packet'),details=item)
         return sock in readable
 
+def record_v4_changes(previous, active, log, queries):
+    """Infer boundaries only between two valid snapshots of the same connection."""
+    if previous is None:
+        return
+    before, after = ({c['uniqueID']: c for c in rows if c.get('uniqueID')}
+                     for rows in (previous, active))
+    for rows, other, event in ((before, after, 'cue/stop'), (after, before, 'cue/start')):
+        for uid, cue in rows.items():
+            if uid in other:
+                continue
+            fields = (cue.get('number') or '', cue.get('name') or '', uid, cue.get('type') or '')
+            log.add('QLab', event, fields, {'estimated': True, 'source': 'runningOrPausedCues'})
+            if event == 'cue/start':
+                queries.start(fields, log)
+
+
 class Queries:
     """Per-connection scheduler. Never catch up missed polls in a burst."""
     HEARTBEAT = 5
-    SNAPSHOT = 10
+    SNAPSHOT = 0.25 if QLAB_MAJOR == 4 else 10
     TIMEOUT = 15
     MEDIA_INTERVAL = 0.5
     CACHE_TTL = 30
@@ -927,7 +946,7 @@ def monitor(log, password, inputs, duration=0):
             if not inputs.poll(log,sock):
                 continue
             for path,args in stream.feed(sock.recv(65536)):
-                if path.startswith(EVENT):
+                if QLAB_MAJOR == 5 and path.startswith(EVENT):
                     kind = path[len(EVENT):]
                     if kind.endswith(('/number','/name','/uniqueID','/type')):
                         continue
@@ -950,15 +969,18 @@ def monitor(log, password, inputs, duration=0):
                         raise PermissionError('Check OSC View permission')
                     if reply.get('status')!='ok' or not str(data).startswith('ok'):
                         raise ConnectionError('Workspace unavailable')
-                    send('/listen')
+                    if QLAB_MAJOR == 5:
+                        send('/listen')
                     ready = True
                     confirmed = False
                     last = tick = now()
-                    log.add('logger','listen_requested')
+                    log.add('logger','listen_requested' if QLAB_MAJOR == 5 else 'snapshot_monitor')
                 elif reply.get('status')!='ok':
                     if addr.endswith('/fileTarget'):
                         queries.inflight.pop(addr.split('/')[-2],None)
                     log.add('logger','query_failed',details=addr)
+                    if QLAB_MAJOR == 4 and addr.endswith('/runningOrPausedCues'):
+                        raise ConnectionError('QLab 4 snapshot unavailable')
                     if addr.endswith('/listen'):
                         raise PermissionError('Subscription rejected')
                 elif addr.endswith('/armed'):
@@ -983,6 +1005,8 @@ def monitor(log, password, inputs, duration=0):
                     active = [{k:c[k] for k in ('uniqueID','number','name','type','isPaused','isRunning') if k in c} for c in data]
                     active.sort(key=lambda c:str(c.get('uniqueID','')))
                     if previous!=active:
+                        if QLAB_MAJOR == 4:
+                            record_v4_changes(previous, active, log, queries)
                         log.add('QLab','active_snapshot',details=active)
                         previous = active
 

@@ -47,17 +47,13 @@ end getTidalMenuConfig
 on applyVolume(appName, volumeValue)
 	if volumeValue is missing value then return
 	
-	if appName is "VLC" then
-		tell application "VLC"
-			set audio volume to (volumeValue * 2)
-		end tell
-	else
+	using terms from application "Music"
 		tell application appName
 			try
 				set sound volume to (volumeValue as integer)
 			end try
 		end tell
-	end if
+	end using terms from
 end applyVolume
 
 --------------------------------------------------------------------------------
@@ -309,53 +305,56 @@ end completeSpotify
 -- HANDLER: Complete Mode - VLC
 --------------------------------------------------------------------------------
 on completeVLC(action, FADE_TIME, SET_VOLUME, vlcArg)
-	if application "VLC" is not running then
-		tell application "VLC" to activate
+	-- Resolve the optional VLC dictionary only when selected.
+	set vlcSource to "on run {action, FADE_TIME, SET_VOLUME, vlcArg}
+	set playerMessage to missing value
+	if application \"VLC\" is not running then
+		tell application \"VLC\" to activate
 		delay 0.5
 	end if
 	
 	-- proteção fadein: SET_VOLUME=0 => 100 (e depois vira 200 interno)
-	if action is "fadein" then
+	if action is \"fadein\" then
 		if (SET_VOLUME is missing value) or (SET_VOLUME = 0) then set SET_VOLUME to 100
 	end if
 	
-	tell application "VLC"
-		if action is "play" then
+	tell application \"VLC\"
+		if action is \"play\" then
 			play
 			
-		else if action is "pause" then
+		else if action is \"pause\" then
 			if playing then play
 			play
 			if playing then play
 			
-		else if action is "toggle" then
+		else if action is \"toggle\" then
 			play
 			
-		else if action is "stop" then
+		else if action is \"stop\" then
 			stop
 			
-		else if action is "next" then
+		else if action is \"next\" then
 			next
 			
-		else if action is "previous" then
+		else if action is \"previous\" then
 			previous
 			
-		else if action is "stepforward" then
+		else if action is \"stepforward\" then
 			step forward
 			
-		else if action is "stepbackward" then
+		else if action is \"stepbackward\" then
 			step backward
 			
-		else if action is "mute" then
+		else if action is \"mute\" then
 			mute
 			
-		else if action is "volumeup" then
+		else if action is \"volumeup\" then
 			set audio volume to (audio volume + 16)
 			
-		else if action is "volumedown" then
+		else if action is \"volumedown\" then
 			set audio volume to (audio volume - 16)
 			
-		else if action is "fadeout" then
+		else if action is \"fadeout\" then
 			if FADE_TIME is missing value then set FADE_TIME to 2
 			set initVol to audio volume
 			repeat with v from initVol to 0 by -4
@@ -364,7 +363,7 @@ on completeVLC(action, FADE_TIME, SET_VOLUME, vlcArg)
 			end repeat
 			stop
 			
-		else if action is "fadein" then
+		else if action is \"fadein\" then
 			if playing is false then play
 			if FADE_TIME is missing value then set FADE_TIME to 2
 			
@@ -381,34 +380,38 @@ on completeVLC(action, FADE_TIME, SET_VOLUME, vlcArg)
 				end if
 			end if
 			
-		else if action is "info" then
-			set msg to "File: " & (name of current item) & return & ¬
-				"Path: " & (path of current item) & return & ¬
-				"Playing: " & playing & return & ¬
-				"Time: " & current time & "s / " & duration of current item & "s" & return & ¬
-				"Volume: " & audio volume & return & ¬
-				"Muted: " & muted & return & ¬
-				"Fullscreen: " & fullscreen mode
-			QS_LIBRARY's uiPlayerMessage(msg)
-			
-		else if action is "openfile" then
+		else if action is \"info\" then
+			set msg to \"File: \" & (name of current item) & return & ¬
+				\"Path: \" & (path of current item) & return & ¬
+				\"Playing: \" & playing & return & ¬
+				\"Time: \" & current time & \"s / \" & duration of current item & \"s\" & return & ¬
+				\"Volume: \" & audio volume & return & ¬
+				\"Muted: \" & muted & return & ¬
+				\"Fullscreen: \" & fullscreen mode
+			set playerMessage to msg
+
+		else if action is \"openfile\" then
 			open vlcArg
 			play
 			
-		else if action is "openurl" then
+		else if action is \"openurl\" then
 			OpenURL vlcArg
 			play
 			
-		else if action is "quit" then
+		else if action is \"quit\" then
 			quit
 			
 		else
 			-- ação desconhecida
 		end if
 	end tell
-	
-	-- aplica volume final sempre
-	my applyVolume("VLC", SET_VOLUME)
+	if SET_VOLUME is not missing value then
+		tell application \"VLC\" to set audio volume to (SET_VOLUME * 2)
+	end if
+	return playerMessage
+end run"
+	set playerMessage to run script vlcSource with parameters {action, FADE_TIME, SET_VOLUME, vlcArg}
+	if playerMessage is not missing value then QS_LIBRARY's uiPlayerMessage(playerMessage)
 end completeVLC
 
 --------------------------------------------------------------------------------

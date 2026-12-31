@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+export LC_ALL=C
+"$(dirname "$0")/ffmpeg" -nostdin -hide_banner -nostats -xerror -i "$1" -map 0:a:0 -vn -sn -dn -af ebur128=framelog=verbose -f null - 2>&1 |
+awk '/Integrated loudness:/{summary=1; next}
+     summary && $1=="I:" && $3=="LUFS"{value=$2; summary=0}
+     END{if(value !~ /^-?[0-9]+([.][0-9]+)?$/ || value <= -70) exit 1; print value, "LUFS"}'

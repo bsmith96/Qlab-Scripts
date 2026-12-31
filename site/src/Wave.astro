@@ -1,0 +1,24 @@
+---
+function curve(i){
+ const t=i/68
+ return Array.from({length:351},(_,j)=>{
+ const x=j*2
+ const bell=(center,width)=>Math.exp(-(((x-center)/width)**2))
+ const y=194+(26*bell(137,70)+120*bell(362,125)+72*bell(600,100))*Math.sin(x/54-2.5+t*3.7)+40*(t-.5)*bell(415,200)
+ return (j?'L':'M')+x+' '+y.toFixed(2)
+ }).join('')
+}
+---
+<svg viewBox="0 0 700 390" aria-hidden="true">
+<defs>
+ <linearGradient id="ink"><stop stop-color="#468aff" stop-opacity="0"/><stop offset=".28" stop-color="#409dff"/><stop offset=".62" stop-color="#1649fc"/><stop offset="1" stop-color="#7862ff"/></linearGradient>
+ <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".95" fill="#91ade2" opacity=".55"/></pattern>
+</defs>
+<rect width="700" height="390" fill="url(#grid)"/>
+{Array.from({length:69},(_,i)=><path d={curve(i)} stroke="url(#ink)" fill="none" stroke-width="1.45" opacity=".78"/>)}
+{Array.from({length:81},(_,i)=><path d={'M'+(40+i*8)+' 342v'+(i%10?5:12)} stroke="#7994c5"/>)}
+<path d="M400 50V354" stroke="#174ff6" stroke-width="1.6"/>
+<rect x="350" y="27" width="100" height="27" rx="6" fill="#174ff6"/>
+<path d="M393 53h14l-7 8z" fill="#174ff6"/>
+<text x="400" y="45" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="white">00:01:24.08</text>
+</svg>

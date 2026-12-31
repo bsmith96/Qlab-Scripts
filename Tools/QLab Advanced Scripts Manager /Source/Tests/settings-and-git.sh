@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uses an isolated Git repo and URL rewrite. No network or production changes.
+# Mocks only HTTPS responses with local Git archives. No network or production changes.
 set -euo pipefail
 BACKEND="$(cd "$(dirname "$0")/.." && pwd)/ManagerBackend.sh"
 T="$(mktemp -d /tmp/qlab-manager-settings.XXXXXX)"
@@ -7,7 +7,18 @@ trap 'rm -rf "$T"' EXIT
 export QLAB_MANAGER_TEST_ONLY=1
 S="$T/state"; D="$T/library"; R="$T/repo"
 URL=https://github.com/example/fixture.git
-export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://$R.insteadOf" GIT_CONFIG_VALUE_0="$URL"
+cp "$BACKEND" "$(dirname "$BACKEND")"/{Runtime,Github}.sh "$T/"
+BACKEND="$T/ManagerBackend.sh"
+cat >> "$T/Runtime.sh" <<'MOCK'
+fetch_https(){
+ case "$1" in
+  */branches\?*) echo '[{"name":"master"},{"name":"same"}]' > "$2" ;;
+  */tags\?*) echo '[{"name":"same"}]' > "$2" ;;
+  */zip/refs/heads/same|*/zip/refs/tags/same) kind=${1%/same}; cp "$state/../${kind##*/}.zip" "$2" ;;
+  *) return 1 ;;
+ esac
+}
+MOCK
 run(){ /bin/bash "$BACKEND" "$1" "$S" "$D" "${@:2}"; }
 mkdir -p "$R/Scripts/V5/Tools" "$R/Scripts/Recall Scripts"
 git -C "$R" init -q -b master
@@ -21,6 +32,9 @@ git -C "$R" tag -a same -m 'Annotated tag'
 git -C "$R" switch -qc same
 printf 'return "branch"\n' > "$R/Scripts/V5/Tools/Test.applescript"
 git -C "$R" commit -qam 'Branch version'
+for kind in heads tags; do
+ git -C "$R" archive --prefix=fixture/ --format=zip "refs/$kind/same" > "$T/$kind.zip"
+done
 run refs "$URL" > "$T/refs"
 grep -Fxq refs/heads/master "$T/refs"
 grep -Fxq refs/heads/same "$T/refs"

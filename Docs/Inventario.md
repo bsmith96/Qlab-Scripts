@@ -4,11 +4,11 @@ Comparação textual com Git 605254e, Qlab-Scripts 2 e Archive/Scripts_BACKUP pe
 
 ## Resultado da revisão estática de 25/12/2026
 
-193 fontes AppleScript em Scripts. São 44 da V4, 45 da V5, 103 Recalls e Utilities 1.16.0. MediaTools.py é um recurso compartilhado do Manager. Consulte o [registro técnico](Docs/Registro-de-testes.md).
+190 fontes AppleScript em Scripts. São 43 da V4, 44 da V5, 102 Recalls e Utilities 1.16.0. MediaTools.py é um recurso compartilhado do Manager. Consulte o [registro técnico](Docs/Registro-de-testes.md).
 
 | Área | Evidência e decisão |
 |---|---|
-| Recalls | 103 IDs distintos. Há 102 presets de uso e um importador descontinuado. Status e Stop de Expiration usam o motor diretamente. |
+| Recalls | 102 IDs distintos. Há 101 presets de uso e um importador descontinuado. Status e Stop de Expiration usam o motor diretamente. |
 | Cinco caminhos antigos do Git | Download e Import migraram para Deprecated. O Recall Re-Target perdeu o hífen inicial. Show Selection V4 e V5 saíram do nome [DEV]. Atualizar caminhos fixos usados por clientes antigos. |
 | Re-Target Files | O filtro SEARCH_SUBFOLDERS de Audio e Video da V4 deu lugar à indexação recursiva. Conferir nomes duplicados e ALL_INSTANCES em cópia. |
 | Apply Cue Template | A ação está disponível na V4 e V5. O arquivo de alias Route cues to template está presente apenas na V4. Utilities redireciona a chamada pelo nome antigo. |
@@ -130,7 +130,6 @@ Não há validação de execução de todas as ações. O comparador identifica 
 | Recall Script/Toggle Flag | 2024.10.3 | alterado | getscriptfromlibrary | alterado | alterado | getscriptfromlibrary, qs_target_id | Cue:Inspector:Basics:QLab Multi Toggle.scpt | aada21394c43 |
 | Recall Script/Toggle Skip If Disarmed | 1.0.2 | novo | — | novo | novo | — | Cue:Inspector:Basics:QLab Multi Toggle.scpt | 51a262f4bb2f |
 | Recall Script/Trim Audio Silence | 1.9.2 | alterado | getscriptfromlibrary | alterado | alterado | getscriptfromlibrary, qs_target_id | Cue:Inspector:Time & Loops:Trim Audio Silence.scpt | 4ff62a7a57a2 |
-| Recall Script/Undo Go Normal | 4.0.2 | alterado | getscriptfromlibrary | igual | alterado | getscriptfromlibrary, qs_target_id | View:Undo Go(normal).scpt | e5a6889149b3 |
 | Recall Script/Undo Go | 5.10.2 | alterado | getscriptfromlibrary | igual | alterado | getscriptfromlibrary, qs_target_id | View:Undo Go.scpt | ae300b610987 |
 | Recall Script/Universal QLab Media Controller | 2.6.2 | alterado | getscriptfromlibrary | igual | alterado | getscriptfromlibrary, qs_target_id | Control:Applications:Media player control.scpt | b4be5653eccf |
 | Recall Script/Update Cue Expiration | 1.4.2 | novo | — | igual | alterado | getscriptfromlibrary, qs_target_id | Tools:Update Cue Expiration.scpt | 2bd42b65b3e1 |
@@ -176,7 +175,6 @@ Não há validação de execução de todas as ações. O comparador identifica 
 | V4/View/Jump to End | 1.0.1 | alterado | tested_macos, tested_qlab | igual | alterado | qsboundid, qsexpectedid, qsmajor, qspicker | Starts the selected cue near its end. | ffb274bd0efb |
 | V4/View/Navigate Cues | 3.6.1 | alterado | getscriptfromlibrary, tested_macos, tested_qlab | igual | alterado | getscriptfromlibrary, qsboundid, qsexpectedid, qsmajor, qspicker | Selects cues by state, color, output or shared target. | fe9172cc5de6 |
 | V4/View/Switch List Cue | 1.1.1 | alterado | getscriptfromlibrary, tested_macos, tested_qlab | igual | alterado | getscriptfromlibrary, qsboundid, qsexpectedid, qsmajor, qspicker | Switches to a cue list by name or index. | 49bbc658e77f |
-| V4/View/Undo Go(normal) | 4.0.2 | alterado | getscriptfromlibrary, tested_macos, tested_qlab | igual | alterado | getscriptfromlibrary, qsboundid, qsexpectedid, qsmajor, qspicker | Stops the previous GO sequence using the configured stop or panic action. | 26e19040cd14 |
 | V4/View/Undo Go | 5.10.2 | alterado | getscriptfromlibrary, tested_macos, tested_qlab | igual | alterado | getscriptfromlibrary, qsboundid, qsexpectedid, qsmajor, qspicker | Stops the previous GO sequence and cancels active pre-waits. | d5fcde7d6e48 |
 | V5/Control/Applications/Logic Pro/Record_logic | 1.0.0 | alterado | — | igual | alterado | qsboundid, qsexpectedid, qsmajor, qspicker | Sends the record shortcut to Logic Pro X and returns focus to QLab. | 29e6eee704b0 |
 | V5/Control/Applications/Media player control | 2.6.1 | alterado | getscriptfromlibrary, tested_macos, tested_qlab | igual | alterado | fade_duration, getscriptfromlibrary, qsboundid, qsexpectedid, qsmajor, qspicker, resolvedfadeduration | Controls playback in the selected media player. | 37f2f9a2eed6 |
@@ -222,5 +220,4 @@ Não há validação de execução de todas as ações. O comparador identifica 
 | V5/View/Navigate Cues | 3.7.1 | alterado | getscriptfromlibrary, tested_macos, tested_qlab | igual | alterado | getscriptfromlibrary, qsboundid, qsexpectedid, qsmajor, qspicker | Selects cues by state, color, output or shared target. | 3f0d2e08f404 |
 | V5/View/Show Mode | 1.2.1 | novo | — | igual | alterado | qsboundid, qsexpectedid, qsmajor, qspicker | Toggles the active workspace between Show Mode and Edit Mode. | 22fc214c7b9b |
 | V5/View/Switch List Cue | 1.1.1 | alterado | getscriptfromlibrary, tested_macos, tested_qlab | igual | alterado | getscriptfromlibrary, qsboundid, qsexpectedid, qsmajor, qspicker | Switches to a cue list by name or index. | ef2001dedd21 |
-| V5/View/Undo Go(normal) | 4.0.2 | alterado | getscriptfromlibrary, tested_macos, tested_qlab | igual | alterado | getscriptfromlibrary, qsboundid, qsexpectedid, qsmajor, qspicker | Stops the previous GO sequence using the configured stop or panic action. | 120db7388831 |
 | V5/View/Undo Go | 5.10.2 | alterado | getscriptfromlibrary, tested_macos, tested_qlab | igual | alterado | getscriptfromlibrary, qsboundid, qsexpectedid, qsmajor, qspicker | Stops the previous GO sequence and cancels active pre-waits. | c32d5aad885c |

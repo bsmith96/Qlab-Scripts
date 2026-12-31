@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "4.3.3"
+property SCRIPT_VERSION : "4.3.4"
 property SCRIPT_DESCRIPTION : "Builds a line check group in the target cue list."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes / Based on Ben Smith & Rich Walsh"
@@ -70,7 +70,7 @@ property defaultFadeInBool : true
 property groupCueName : "Line Check"
 property rigCheckTitleCue : "RIG CHECK"
 property saveFolderRelative : "audio/Line Checks/"
---property subFileName : "Sub v2.wav"
+property subFileName : "Sub v2.wav"
 
 -- ⚙️ Controle do TTS (novo)
 property SPEECH_RATE : 210 -- menor = mais lento (≈80–500)
@@ -110,9 +110,8 @@ on correctOutputNameForSpeech(txt)
 	end if
 end correctOutputNameForSpeech
 
-on deleteExistingLineCheck(groupNameToDelete)
+on deleteExistingLineCheck(groupNameToDelete, theList)
 	tell application id "com.figure53.Qlab.5" to tell QS_WORKSPACE
-		set theList to (first cue list whose q name is TARGET_LIST_NAME)
 		try
 			set oldGroup to (first cue of theList whose q name is groupNameToDelete)
 			set oldID to uniqueID of oldGroup
@@ -467,8 +466,12 @@ set saveLocation to ""
 set subBasePOSIX to ""
 
 tell application id "com.figure53.Qlab.5" to tell QS_WORKSPACE
-	set mainCueList to (first cue list whose q name is TARGET_LIST_NAME)
-	set current cue list to mainCueList
+	if TARGET_LIST_NAME is "" then
+		set mainCueList to current cue list
+	else
+		set mainCueList to (first cue list whose q name is TARGET_LIST_NAME)
+		set current cue list to mainCueList
+	end if
 	
 	set userChannelsString to notes of (first cue of (first cue list whose q name is variableCueListName) whose q name is "Output channel names")
 	(*
@@ -481,29 +484,32 @@ tell application id "com.figure53.Qlab.5" to tell QS_WORKSPACE
 	end repeat
 	set outputCount to (count of channelList)
 	if outputCount < 1 then return
-	
-	set qlabPathPOSIX to path
 end tell
 
--- 3) Pastas físicas (speech)
-set qlabParentPOSIX to do shell script "dirname " & quoted form of qlabPathPOSIX
-set saveLocation to qlabParentPOSIX & "/" & saveFolderRelative
-do shell script "mkdir -p " & quoted form of saveLocation
--- base do SUB agora em /audio/Sub v2.wav
-set subBasePOSIX to qlabParentPOSIX & "/audio/" --& subFileName
+-- 3) Apenas speech precisa gravar arquivos ao lado do workspace.
+if SOUNDCHECK_MODE is "speech" then
+	tell application id "com.figure53.Qlab.5" to tell QS_WORKSPACE to set qlabPathPOSIX to its path
+	if qlabPathPOSIX is missing value or qlabPathPOSIX is "" then
+		error "Save the QLab workspace before creating a line check in speech mode."
+	end if
+	set qlabParentPOSIX to do shell script "dirname " & quoted form of (qlabPathPOSIX as text)
+	set saveLocation to qlabParentPOSIX & "/" & saveFolderRelative
+	do shell script "mkdir -p " & quoted form of saveLocation
+	set subBasePOSIX to qlabParentPOSIX & "/audio/" & subFileName
+end if
 
 -- 4) Playhead antes do marcador
 tell application id "com.figure53.Qlab.5" to tell QS_WORKSPACE
 	if rigCheckTitleCue is not "" then
 		try
-			set titleCue to (first cue whose q name is rigCheckTitleCue)
-			set playback position of (first cue list whose q name is TARGET_LIST_NAME) to titleCue
+			set titleCue to (first cue of mainCueList whose q name is rigCheckTitleCue)
+			set playback position of mainCueList to titleCue
 		end try
 	end if
 end tell
 
 -- 5) Limpa e cria grupo pai
-my deleteExistingLineCheck(groupCueName)
+my deleteExistingLineCheck(groupCueName, mainCueList)
 using terms from application "QLab"
 	tell application id "com.figure53.Qlab.5" to tell QS_WORKSPACE
 		make type "Group"

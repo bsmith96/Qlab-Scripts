@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "5.2.0"
+property SCRIPT_VERSION : "5.2.1"
 property SCRIPT_DESCRIPTION : "Moves selected cues to the cut list and disables their triggers."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
@@ -58,7 +58,7 @@ on processSelection()
 					try
 						set cueID to item idx of selectedIDs
 						set eachCue to cue id cueID
-						set currentListObj to parent list of eachCue
+						set currentListObj to my containingCueList(eachCue)
 						set currentListID to my cueIdentifier(currentListObj)
 						if currentListID is cutID then
 							my restoreCue(eachCue, cueID, cutID)
@@ -81,7 +81,7 @@ end processSelection
 on cueIdentifier(aCue)
 	using terms from application id "com.figure53.QLab.4"
 		tell application id (item 1 of QS_CONTEXT)
-			set cueID to (get unique id of aCue) as text
+			set cueID to (get uniqueID of aCue) as text
 		end tell
 	end using terms from
 	if cueID is "" then error "Cue ID unavailable."
@@ -144,12 +144,12 @@ on cutCue(aCue, cueID, sourceList, sourceID, cutList, cutID, positionData)
 					set wall clock trigger of aCue to disabled
 					move cue id cueID of parent of aCue to end of cutList
 					set movedCue to cue id cueID
-					if my cueIdentifier(parent list of movedCue) is not cutID then error "Move to Cut List was not confirmed."
+					if my cueIdentifier(my containingCueList(movedCue)) is not cutID then error "Move to Cut List was not confirmed."
 				on error errMsg number errNum
 					-- Roll back only when the cue is still in its original list.
 					try
 						set liveCue to cue id cueID
-						if my cueIdentifier(parent list of liveCue) is sourceID then
+						if my cueIdentifier(my containingCueList(liveCue)) is sourceID then
 							set notes of liveCue to previousNotes
 							set midi trigger of liveCue to wasMIDI
 							set hotkey trigger of liveCue to wasHotkey
@@ -223,7 +223,7 @@ on restoreCue(aCue, cueID, cutID)
 				if savedParent is not missing value and savedParent is not originalID then
 					try
 						set parentRef to cue id savedParent
-						if q type of parentRef is "Group" and my cueIdentifier(parent list of parentRef) is targetID then set targetContainer to parentRef
+						if q type of parentRef is "Group" and my cueIdentifier(my containingCueList(parentRef)) is targetID then set targetContainer to parentRef
 					end try
 					if my cueIdentifier(targetContainer) is targetID then error "Original Group unavailable. Cue stays in Cut List."
 				end if
@@ -239,11 +239,11 @@ on restoreCue(aCue, cueID, cutID)
 				if placement > (count siblingIDs) then
 					move cue id cueID of parent of aCue to end of targetContainer
 				else
-					set anchorCue to cue id (item placement of siblingIDs)
-					move cue id cueID of parent of aCue to before anchorCue
+					set anchorID to item placement of siblingIDs
+					move (cue id cueID of parent of aCue) to before (cue id anchorID of targetContainer)
 				end if
 				set restoredCue to cue id cueID
-				if my cueIdentifier(parent list of restoredCue) is not targetID then error "Restore move was not confirmed."
+				if my cueIdentifier(my containingCueList(restoredCue)) is not targetID then error "Restore move was not confirmed."
 				set q name of restoredCue to originalName
 				set q number of restoredCue to originalNumber
 				if my cueIdentifier(parent of restoredCue) is not targetParentID then error "Restored parent not confirmed."
@@ -361,3 +361,14 @@ on restorePlacement(ids, nextID, previousID, originalIndex)
 	end if
 	return (count ids) + 1
 end restorePlacement
+
+-- QLab 4 dictionaries may lack the parent list property.
+on containingCueList(sourceCue)
+	tell application id "com.figure53.QLab.4"
+		set containerCue to sourceCue
+		repeat while (q type of containerCue) is not in {"Cue List", "Cart", "Cue Cart"}
+			set containerCue to parent of containerCue
+		end repeat
+		return containerCue
+	end tell
+end containingCueList

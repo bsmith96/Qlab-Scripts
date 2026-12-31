@@ -45,7 +45,7 @@ global startingCue
 on panicForwardFrom(startCue)
 	tell application id "com.figure53.QLab.4"
 		tell QS_WORKSPACE
-			set currentList to parent list of startCue
+			set currentList to my containingCueList(startCue)
 			try
 				set cueList to cues of currentList
 			on error
@@ -284,3 +284,14 @@ end movePlayheadUpToArmedCue
 -- ▶️ Execute
 --------------------------------------------------------------------------------
 panicCueChain()
+
+-- QLab 4 dictionaries may lack the parent list property.
+on containingCueList(sourceCue)
+	tell application id "com.figure53.QLab.4"
+		set containerCue to sourceCue
+		repeat while (q type of containerCue) is not in {"Cue List", "Cart", "Cue Cart"}
+			set containerCue to parent of containerCue
+		end repeat
+		return containerCue
+	end tell
+end containingCueList

@@ -15,7 +15,8 @@ set LOG_LABEL to ""
 set utils to my loadQLabUtilities()
 -- Blank in generic Recalls. Setup binds Script Cues to their own workspace.
 set loggerWorkspaceID to ""
-utils's runRecallForWorkspace("Tools:Show Logger.scpt", 5, loggerWorkspaceID)
+set loggerMajor to last character of (utils's qlabIdentifier(missing value))
+utils's runRecallForWorkspace("Tools:Show Logger.scpt", loggerMajor, loggerWorkspaceID)
 
 on loadQLabUtilities()
 	set rel to "Script Libraries:Qlab:Applescript Utilities.scpt"
@@ -38,6 +39,6 @@ property SCRIPT_DESCRIPTION : "Finish and export for this workspace."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Show-Logger"
-property QLAB_COMPATIBILITY : "5"
+property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab), Documents folder"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.23.0+, Show Logger.scpt, Show Logger runtime"

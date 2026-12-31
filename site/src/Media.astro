@@ -1,0 +1,29 @@
+---
+import {existsSync,readFileSync} from 'node:fs'
+import hotkeys from './hotkeys.json'
+const {script,lang}=Astro.props
+const pt=lang==='pt'
+const base=import.meta.env.BASE_URL
+const bindings=hotkeys[script.title]||{}
+const shortcuts=Object.entries(bindings).flatMap(([name,values])=>{
+ const combos=new Map()
+ for(const {version} of script.links){
+   const key=values[version]
+   if(key)combos.set(key,[...(combos.get(key)||[]),version])
+ }
+ return [...combos].map(([key,versions])=>({name,key,versions}))
+})
+const info='public/demos/'+script.slug+'.json'
+const recording=existsSync(info)?JSON.parse(readFileSync(info,'utf8')):null
+const media=['gif','webp','png','jpg','mp4'].map(ext=>script.slug+'.'+ext).filter(file=>existsSync('public/demos/'+file))
+---
+<section class="demonstration">
+{media.map(file=><figure>
+{file.endsWith('.mp4')?<video controls playsinline muted preload="metadata" src={base+'demos/'+file}></video>:<img loading="lazy" src={base+'demos/'+file} alt={script.title}/>}
+<figcaption>{recording?.recall||script.title} {recording?.shortcut&&<kbd>{recording.shortcut}</kbd>}</figcaption></figure>)}
+{shortcuts.length>0?<details open={shortcuts.length<=2}>
+<summary>{pt?'Atalhos no template Default':'Default template shortcuts'} ({shortcuts.length})</summary>
+{shortcuts.map(({name,key,versions})=><div class="binding"><span>{name}</span><small>QLab {versions.join(' / ')}</small><kbd>{key}</kbd></div>)}
+</details>:<p>{pt?'Nenhum atalho confirmado no template Default.':'No confirmed shortcut in the Default template.'}</p>}
+<a href={base+'docs/Templates/#keyboard-shortcuts-and-triggers'}>{pt?'Conferir ou configurar atalhos no workspace':'Check or assign workspace shortcuts'} →</a>
+</section>

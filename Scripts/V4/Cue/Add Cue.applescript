@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
 -- 📄 Script metadata
 --------------------------------------------------------------------------------
-property SCRIPT_VERSION : "5.1.1"
+property SCRIPT_VERSION : "5.1.3"
 property SCRIPT_DESCRIPTION : "Creates a cue using the configured type, target and cue list."
 property SEPARATE_PROCESS : true
 property SCRIPT_AUTHOR : "Antonio Nunes"
@@ -109,7 +109,7 @@ set STORED_SELECTION to {}
 on captureSource()
 	tell application id "com.figure53.Qlab.4" to tell QS_WORKSPACE
 		set STORED_SELECTION to selected as list
-		set ORIGINAL_CUE_LIST_ID to unique id of current cue list
+		set ORIGINAL_CUE_LIST_ID to uniqueID of current cue list
 		set ORIGINAL_CUE_LIST_NAME to q name of current cue list
 	end tell
 end captureSource
@@ -118,10 +118,10 @@ on placeInDestination(createdCue)
 	if destinationID is "" then return
 	tell application id "com.figure53.Qlab.4" to tell QS_WORKSPACE
 		set createdID to uniqueID of createdCue
-		if (uniqueID of parent list of createdCue) is not destinationID then
+		if (uniqueID of my containingCueList(createdCue)) is not destinationID then
 			set destinationList to first cue list whose uniqueID is destinationID
 			move cue id createdID of parent of createdCue to end of destinationList
-			if (uniqueID of parent list of cue id createdID) is not destinationID then error "Destination list was not confirmed."
+			if (uniqueID of my containingCueList(cue id createdID)) is not destinationID then error "Destination list was not confirmed."
 		end if
 	end tell
 end placeInDestination
@@ -131,7 +131,7 @@ on exitCueList()
 	tell application id "com.figure53.Qlab.4" to tell QS_WORKSPACE
 		if ORIGINAL_CUE_LIST_ID is not "" then
 			try
-				set current cue list to first cue list whose unique id is ORIGINAL_CUE_LIST_ID
+				set current cue list to first cue list whose uniqueID is ORIGINAL_CUE_LIST_ID
 			on error errMsg number errNum
 				log "[Add Cue] exitCueList failed: " & errMsg
 			end try
@@ -220,22 +220,39 @@ on createSpecificCue(cueType)
 					set groupNameText to text returned of (QS_LIBRARY's uiAddGroupName())
 				end if
 
-				-- Usa a seleção retornada pelo QLab para identificar o novo grupo.
+				-- Compare IDs, never coerce QLab references to a vector.
+				set memberIDs to {}
+				repeat with memberRef in selectedCues
+					set end of memberIDs to uniqueID of (contents of memberRef)
+				end repeat
+				set firstID to first item of memberIDs
+				set sourceContainer to parent of firstCue
+				set existingIDs to uniqueID of every cue
 				make type "group"
 				set newGroup to last item of (selected as list)
-				if (newGroup is in selectedCues) or (q type of newGroup) is not "Group" then error "QLab did not select a new group."
-				move newGroup to before firstCue
-
-				-- Move toda a seleção para dentro do group, preservando a ordem
-				repeat with c in selectedCues
-					try
-						move c to end of newGroup
-					on error errMsg number errNum
-						log "[Add Cue] Failed to move cue into group: " & errMsg & " (" & errNum & ")"
-					end try
+				set newGroupID to uniqueID of newGroup
+				if newGroupID is in existingIDs or (q type of newGroup) is not "Group" then error "QLab did not select a new group."
+				if groupNameText is not "" then
+					set q name of newGroup to groupNameText
+					if (q name of newGroup) is not groupNameText then error "Group name was not saved."
+				end if
+				-- QLab can wrap the selection during make. The first cue then
+				-- belongs to the new Group and is no longer a sibling anchor.
+				set firstParentID to uniqueID of parent of cue id firstID
+				if firstParentID is not newGroupID then
+					if firstParentID is not (uniqueID of sourceContainer) then error "First cue changed parent during grouping."
+					set groupContainer to parent of newGroup
+					move (cue id newGroupID of groupContainer) to before (cue id firstID of sourceContainer)
+					set newGroup to cue id newGroupID
+				end if
+				repeat with memberKey in memberIDs
+					set memberID to contents of memberKey
+					set memberContainer to parent of cue id memberID
+					if (uniqueID of memberContainer) is not newGroupID then
+						move (cue id memberID of memberContainer) to end of newGroup
+					end if
+					if (uniqueID of parent of cue id memberID) is not newGroupID then error "Could not group cue " & memberID
 				end repeat
-				
-				if groupNameText is not "" then set q name of newGroup to groupNameText
 
 				-- Propriedades comuns aplicadas ao group recém-criado
 				if SET_CUE_ARMED is not missing value then
@@ -434,7 +451,7 @@ on resolveTargetListName(targetName, refCue)
 		if targetName is not missing value and targetName is not "" then return targetName
 		try
 			if refCue is not missing value then
-				set selList to parent list of refCue
+				set selList to my containingCueList(refCue)
 				return q name of selList
 			end if
 		end try
@@ -607,3 +624,14 @@ on optionalNumber(promptText, initialValue)
 	if text returned of replyRecord is "" then return missing value
 	return QS_LIBRARY's numberFromDialog(replyRecord)
 end optionalNumber
+
+-- QLab 4 dictionaries may lack the parent list property.
+on containingCueList(sourceCue)
+	tell application id "com.figure53.QLab.4"
+		set containerCue to sourceCue
+		repeat while (q type of containerCue) is not in {"Cue List", "Cart", "Cue Cart"}
+			set containerCue to parent of containerCue
+		end repeat
+		return containerCue
+	end tell
+end containingCueList

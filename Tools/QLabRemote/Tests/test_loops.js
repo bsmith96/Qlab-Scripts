@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),vm=require('node:vm')
+const html=require('node:fs').readFileSync(__dirname+'/../Web/index.html','utf8')
+new vm.Script(html.split('<script>')[1].split('</script>')[0])
+const at=vm.runInNewContext(html.slice(html.indexOf('function playbackAt('),html.indexOf('function displayedWave('))+';playbackAt')
+const cue={duration:12.023,elapsed:12,loopPeriod:12.023,loopCount:null}
+const next=at(cue,.123)
+assert.ok(Math.abs(next.elapsed-.1)<1e-8)
+assert.equal(next.loopLabel,'↻ 2/∞')
+assert.equal(next.repeating,true)
+assert.equal(at({...cue,paused:true},.123).elapsed,12)
+assert.ok(at({...cue,elapsed:120.23}).elapsed<1e-9)
+assert.equal(at({...cue,elapsed:0}).loopLabel,'↻ 1/∞')
+const finite={...cue,loopCount:2,duration:24.046}
+assert.equal(at(finite,.123).repeating,false)
+assert.equal(at(finite,13).elapsed,12.023)
+assert.equal(at({elapsed:12,duration:12},.5).elapsed,12.5)
+assert.equal(cue.elapsed,12)

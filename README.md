@@ -9,7 +9,7 @@
 
 [Inventory and migration review](Inventario.md) · [Bundle Manager](Tools/Bundle%20QLab/LEIA-ME.md) · [QLab Remote](Tools/QLab%20Remote/Leia-me.md)
 
-Open [Manager 0.1.25](Tools/QLab%20Advanced%20Scripts%20Manager%200.1.25.app) or [build from source](Tools/QLab%20Advanced%20Scripts%20Manager%200.1.20/Source). See the [pre-validation log](Docs/Registro-de-testes.md) for reported issues.
+Open [Manager 0.1.26](Tools/QLab%20Advanced%20Scripts%20Manager%20/QLab%20Advanced%20Scripts%20Manager%200.1.26.app) or [build from source](Tools/QLab%20Advanced%20Scripts%20Manager%20/Source). First setup downloads verified private copies of Python, FFmpeg and FFprobe. See the [pre-validation log](Docs/Registro-de-testes.md) for reported issues.
 
 ## Introduction
 
@@ -96,6 +96,6 @@ AUTO_ADAPT_ROUTING defaults to true. Set it to false for strict matching. Stereo
 
 ## Managed Show Logger and Cue Expiration dependencies
 
-The Manager stages the two Perl helpers and the Show Logger runtime in the reviewed library plan for QLab 5. It builds the marker helper and URL launcher locally using macOS Command Line Tools; Python 3.9+, clang and Swift are required. Choose the complete repository containing Scripts and Tools. Missing or invalid dependencies stop preparation; existing installations remain unchanged. QLab may stay open during installation. Stop Show Logger recording and avoid running scripts while applying changes. The runtime lives at `V5/Tools/Show Logger Runtime` and is included in the same manifest, upgrade, uninstall and rollback. Existing Show Logger recordings, Sessions and customized exports.json in Application Support are not replaced or removed. Defaults apply if no exports.json exists. The standalone installation remains supported as fallback. Workspace-specific OSC configuration is still manual. The URL launcher is registered after apply/rollback.
+The Manager stages the two Perl helpers and the Show Logger runtime in the reviewed library plan for QLab 5. Manager 0.1.26 includes native helpers, provisions Python and builds the URL launcher with osacompile. Choose the complete repository containing Scripts and Tools. Missing or invalid dependencies stop preparation; existing installations remain unchanged. QLab may stay open during installation. Stop Show Logger recording and avoid running scripts while applying changes. The runtime lives at `V5/Tools/Show Logger Runtime` and is included in the same manifest, upgrade, uninstall and rollback. Existing Show Logger recordings, Sessions and customized exports.json in Application Support are not replaced or removed. Defaults apply if no exports.json exists. The standalone installation remains supported as fallback. Workspace-specific OSC configuration is still manual. The URL launcher is registered after apply/rollback.
 
 Startup Scripts 1.0.2: use TARGET_LIST_NAME to create the configuration Memo (default Script Files). STARTUP_LIST_NAME is accepted for legacy Recalls; the canonical name wins if both are explicitly supplied.

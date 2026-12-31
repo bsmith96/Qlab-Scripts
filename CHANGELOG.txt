@@ -1,0 +1,1370 @@
+QLab Advanced Scripts — Histórico de alterações
+==============================================
+
+31/12/2026 — Ferramentas para QLab 4.7, Manager e site
+-----------------------------------------------------
+- QLab 4.7 recebe Cue Expiration, Devamp Beat Grid, Marker Tools, Show Logger
+  e Show Mode. Os scripts Recall e os utilitários compartilhados foram adaptados.
+- QLab 4 e 5 recebem ajustes em Show Selection, Navigate Cues e Create Line
+  Check Cues. Foram atualizados os templates Default e removidas as variantes
+  Undo Go(normal). O controle de expiração da V5 mudou para Tools/Cue Expiration.
+- O Manager inclui ferramentas nativas, rotinas de instalação de dependências
+  e testes de compatibilidade de workspaces. O aplicativo incluído é o 0.1.26
+  (build 27). O guia do QLab 4.7 faz referência à versão 0.1.28.
+- QLab Exchange recebe um inicializador nativo, ajustes no conversor e testes
+  para QLab 3, QLab 5.0 e configurações.
+- QLab Remote ganha diagnóstico OSC, documentação de compatibilidade com
+  QLab 3, 4 e 5 e testes de loops de áudio.
+- Show Logger recebe ajustes na gravação e na abertura de projetos.
+- Novo site em Astro com documentação, imagens e fluxo para GitHub Pages.
+  O cache local do pnpm fica fora do repositório.
+- Este arquivo reúne o resumo anterior e as mensagens dos commits anteriores.
+
+Resumo anterior (CHANGELOG.md)
+==============================
+
+
+Novidades
+
+- O QLab Remote permite selecionar um workspace e compartilhar uma aba de controle pelo navegador.
+- O Show Logger registra a execução de espetáculos e oferece opções de exportação.
+- O Show Selection 1.3.0 permite selecionar listas de cues, personagens e elenco. O seletor mantém as escolhas ao pesquisar e mostra a ordem de seleção. Pelo Remote, é possível informar os números das cues manualmente.
+- O QLab 5 ganha ferramentas para ajustar o volume principal, trabalhar com marcadores e controlar a expiração de cues.
+- Novos scripts Recall permitem criar uma cue do tipo Script, navegar entre fades e alternar a opção Skip If Disarmed.
+
+Alterações
+
+- O seletor de modelos de áudio mostra o caminho dos modelos dentro dos subgrupos.
+- Os scripts do QLab 4 e 5 receberam ajustes na criação e navegação de cues, no controle de níveis e na conversão de mídia.
+- O QLab Exchange passa a incluir o código do conversor, a interface nativa, testes e um comando de compilação.
+- Os modelos Default do QLab 4 e 5 e o Default Free do QLab 4 foram atualizados. Backups, registros de espetáculos, áudio de exemplo e o modelo de desenvolvimento saíram do versionamento.
+- Foi adicionado um hook de pré-commit que verifica os modelos em busca de caminhos locais, e-mails, referências a áudio e arquivos inesperados.
+
+Atualização de instalações existentes
+
+- Para usar o [Show Selection](Docs/Show-Selection.md), selecione o repositório completo no Manager e execute **Install / Update** para instalar as bibliotecas e o ShowCuePicker. Se o workspace contém uma cópia do Recall de Show Selection, atualize-a também.
+- Atualize referências diretas de `Scripts/MediaTools.py` para `Tools/Shared/MediaTools.py`.
+
+Histórico Git anterior, do mais recente ao mais antigo
+====================================================
+
+2026-12-28 | dc648db
+[UPDATE] integra QLab Remote e Show Logger, amplia Show Selection e atualiza scripts e templates do QLab 4 e 5
+
+### Novidades
+
+- O QLab Remote permite selecionar um workspace e compartilhar uma aba de controle pelo navegador.
+- O Show Logger registra a execução de espetáculos e oferece opções de exportação.
+- O Show Selection 1.3.0 permite selecionar listas de cues, personagens e elenco. O seletor mantém as escolhas ao pesquisar e mostra a ordem de seleção. Pelo Remote, é possível informar os números das cues manualmente.
+- O QLab 5 ganha ferramentas para ajustar o volume principal, trabalhar com marcadores e controlar a expiração de cues.
+- Novos scripts Recall permitem criar uma cue do tipo Script, navegar entre fades e alternar a opção Skip If Disarmed.
+
+### Alterações
+
+- O seletor de modelos de áudio mostra o caminho dos modelos dentro dos subgrupos.
+- Os scripts do QLab 4 e 5 receberam ajustes na criação e navegação de cues, no controle de níveis e na conversão de mídia.
+- O QLab Exchange passa a incluir o código do conversor, a interface nativa, testes e um comando de compilação.
+- Os modelos Default do QLab 4 e 5 e o Default Free do QLab 4 foram atualizados. Backups, registros de espetáculos, áudio de exemplo e o modelo de desenvolvimento saíram do versionamento.
+- Foi adicionado um hook de pré-commit que verifica os modelos em busca de caminhos locais, e-mails, referências a áudio e arquivos inesperados.
+
+### Atualização de instalações existentes
+
+- Para usar o [Show Selection](Docs/Show-Selection.md), selecione o repositório completo no Manager e execute **Install / Update** para instalar as bibliotecas e o ShowCuePicker. Se o workspace contém uma cópia do Recall de Show Selection, atualize-a também.
+- Atualize referências diretas de `Scripts/MediaTools.py` para `Tools/Shared/MediaTools.py`.
+
+
+2026-12-25 | ed1eebc
+UPDATE: consolida a suíte QLab 4 e 5 e integra o Scripts Manager
+
+Centraliza a instalação, a atualização e a recuperação da biblioteca
+no Manager 0.1.25. Separa as ações por versão do QLab e compartilha
+Utilities 1.16.0 e os presets de Recall entre as instalações.
+
+Biblioteca e Recalls
+
+- Vincula a execução à workspace de origem e compartilha o contexto
+  entre ações encadeadas. Centraliza políticas de execução, opções
+  configuráveis, diálogos e manipulação de campos nas Notes.
+- Identifica os Recalls por SCRIPT_ID para reconhecer presets renomeados.
+  Mantém 102 presets de uso e um importador descontinuado.
+- Retira os instaladores independentes e restringe AutoSave ao QLab 4.
+
+Instalação e manutenção
+
+- Adiciona o Manager em AppleScriptObjC, backend shell, build e testes.
+  Aceita fontes locais ou do GitHub e prepara o plano antes da aplicação.
+- Registra arquivos gerenciados em manifesto, verifica integridade,
+  preserva alterações locais e permite backup e rollback.
+- Permite atualizar com QLab aberto, retomar planos após falhas e
+  arquivar itens descontinuados cuja integridade foi confirmada.
+- Reúne importações e atualizações de Script Cues do QLab 5 em uma
+  revisão com comparação, proteção e ações individuais ou em lote.
+
+Programação e operação
+
+- Simplifica os presets de Add Cue e configura destino, criação de
+  listas, nomes de Fade, curvas, níveis e Skip if Disarmed no QLab 5.
+- Adiciona Apply Cue Template e amplia Set Level, Multi Toggle,
+  Add Section Heading e a restauração de posição e triggers na Cut List.
+- Integra Startup Scripts e Show Selection. Adiciona ao QLab 5
+  controles de Playhead, Devamp Beat Grid, Cue Expiration e Show Logger.
+
+Mídia e distribuição
+
+- Adiciona Media Convert e MediaTools.py para conversão e extração
+  de faixas com afconvert e FFmpeg. Mantém o alvo original durante
+  a análise de loudness e evita sobrescrever mídias homônimas.
+- Revisa Re-Target Files, Bundle & organize, Trim Audio Silence e
+  a divisão de áudio pelo cursor da forma de onda.
+- Organiza templates Default e Free por versão e inclui ferramentas
+  auxiliares, inventário técnico e testes de regressão.
+
+Validação
+
+- Passam os 12 testes de descoberta em Tools/Tests com test_*.py.
+- A validação operacional em workspaces reais e a compilação nativa
+  de todas as ações do QLab 4 permanecem pendentes.
+
+
+2026-02-23 | 605254e
+Upgrade installer, apple script utilities e import scripts to qlab
+
+
+2026-02-23 | 55532ec
+Squashed commit of the following:
+
+commit 223466225fbefa9a25ec8155e5c807197dd2d8bf
+Author: antoniondc
+Date:   Mon Feb 23 22:34:07 2026 -0300
+
+    Add Recall Script and small fixes
+
+commit 7a9395d369c77d52d77cdadfac5c9f094f37452b
+Author: antoniondc
+Date:   Mon Feb 23 01:18:05 2026 -0300
+
+    Organize Recall Script and remove .qlab4 templates, update to .qlab5
+
+    - remove .scpt and add .applescript
+
+commit b3e1fdc26a26d387a04b1f03fb78c540ae0c8863
+Author: antoniondc
+Date:   Mon Feb 23 01:13:59 2026 -0300
+
+    Add Recall Scripts - sync main
+
+commit 84c1fef436fb91912ee596cd1d41618009e34099
+Author: antoniondc
+Date:   Mon Feb 23 00:35:27 2026 -0300
+
+    v5 folder organização
+
+commit 34a648c42c251d1c3549a95f62aed6d2df762e3d
+Author: antoniondc
+Date:   Sun Feb 22 23:55:55 2026 -0300
+
+    create folder "v5" insede Scripts
+
+    Organização
+
+commit 45c66dd80898de4b168529bb2f70d9780b0b6c6e
+Author: antoniondc
+Date:   Sun Feb 22 23:44:58 2026 -0300
+
+    update Qlab4 -> Qlab 5
+
+
+2026-02-23 | 34d3fef
+remove qlab5 gen file backup
+
+
+2026-02-23 | e4391ec
+Squashed commit of the following:
+
+commit 84c1fef436fb91912ee596cd1d41618009e34099
+Author: antoniondc
+Date:   Mon Feb 23 00:35:27 2026 -0300
+
+    v5 folder organização
+
+commit 34a648c42c251d1c3549a95f62aed6d2df762e3d
+Author: antoniondc
+Date:   Sun Feb 22 23:55:55 2026 -0300
+
+    create folder "v5" insede Scripts
+
+    Organização
+
+commit 45c66dd80898de4b168529bb2f70d9780b0b6c6e
+Author: antoniondc
+Date:   Sun Feb 22 23:44:58 2026 -0300
+
+    update Qlab4 -> Qlab 5
+
+
+2026-02-23 | c82bc4c
+remove obsidian and License
+
+
+2026-02-23 | 62bd2ac
+Recall Script move to /Scripts folder
+
+Oraganização
+
+
+2026-02-23 | 30717dc
+v4 folder organização
+
+
+2025-12-14 | c31c888
+update
+
+new apps and minor updates
+
+
+2025-11-04 | 4e9e186
+[ADD] - New Script
+
+- [ADD] Create Line Check Cues from this 3 scripts -> Create Spoken Line Check Cues.applescript, CREATE SOUNDCHECK FROM SELECTED.applescript, Make a soundcheck sequence.applescript, Soundcheck Builder.scpt
+
+- [ADD] new global in applescript utilities (Create Line Check Cues) and [ADD] the function trimString
+
+- [ADD] 2x audio files (Sub v1.wav and Sub v2.wav) for (Create Line Check Cues)
+
+
+2025-11-01 | 0d3cf20
+[ADD] - Recall scripts
+
+[ADD] - recall scripts que o qlab chama.
+[ADD] - dev template qlab.
+[REMOVE] - un-finish script qlab Default v0.0.qlab4, only essencial
+
+
+2025-11-01 | 88c7077
+[UPDATE] - Template, Scripts
+
+[UPDATE] - Template modify, organize and remove old scripts
+[FIX] - Move to cut list
+- Agora ele retornar o cue para sua q list 'original'
+
+
+2025-10-31 | a3fd2ba
+[REMOVE] - Move dev file to dev branch
+
+Remove dev folder
+
+
+2025-10-31 | b70a091
+[ADD] - New Scripts
+
+[ADD] - Qlab Template
+Recall scrips
+Move to cut list precisa ser revisada e concertada.
+Readme + direto, redirecionando para a wiki da repo
+
+
+2025-10-31 | d6c34f4
+[REFACTOR] - Organize scripts
+
+[REFACTOR] - Applescript utilities
+[DEPRECATE] - Put selected cue(s) in a new group cue -> Add cue
+[DEPRECATE] - Put selected cue(s) in a new group with notes & number -> Add cue
+[MOVE] - 00 List of avaliable colours for cue -> Cue/Inspector/Basic/
+[MOVE] - LS9_midi_control.py - scripts [dev]/Control/Desk Control/Yamaha/LS9/
+[MOVE] - LS9CustomFadeAssign - scripts [dev]/Control/Desk Control/Yamaha/LS9/
+[MOVE] - LS9FadeLevel - scripts [dev]/Control/Desk Control/Yamaha/LS9/
+[MOVE] - LS9OnCue - scripts [dev]/Control/Desk Control/Yamaha/LS9/
+[MOVE] - LS9SendToMix - scripts [dev]/Control/Desk Control/Yamaha/LS9/
+[MOVE] - Choose Desk to program - scripts [dev]/Control/Desk Control/
+[MOVE] - Create CLQL scene recall with name - scripts [dev]/Control/Desk Control/Yamaha/CLQL
+[MOVE] - Create CLQL scene recall - scripts [dev]/Control/Desk Control/Yamaha/CLQL
+[MOVE] - Create GLDSQ scene recall with name - scripts [dev]/Control/Desk Control/Yamaha/
+[MOVE] - Create GLDSQ scene recall - scripts [dev]/Control/Desk Control/Yamaha/
+[MOVE] - Create PM scene recall with name - scripts [dev]/Control/Desk Control/Yamaha/
+[MOVE] - Create PM scene recall - scripts [dev]/Control/Desk Control/Yamaha/
+[MOVE] - Offset midi triggers of selected cues - scripts [dev]/Control/Desk Control/Yamaha/
+[MOVE] - Convert Eos OSC cues to MSC - scripts [dev]
+[MOVE] - Create A&H Midi Cue - scripts [dev]
+[MOVE] - Set midi trigger of selected cue - scripts [dev]
+[MOVE] - Create a variant SFX from audio files - scripts [dev]/SFX Variations
+[MOVE] - Create link to select playback variants in rig check
+[MOVE] - Create Selection cue in a separate cue list
+[MOVE] - Create Spoken Line Check Cues
+
+
+2025-10-31 | d20f9f0
+[REMOVE+ADD]
+
+[DEPRECATE] - Select cues Which cues use output x -> Navigate Cues
+[DEPRECATE] - Create locate cue in Main Cue List -> Add Cue
+[DEPRECATE] - Create start cue in Main Cue List -> Add Cue
+[DEPRECATE] - Set autoload off - > QLab Multi Toggle
+[DEPRECATE] - Set autoload on - > QLab Multi Toggle
+[DEPRECATE] - Set target to the cue above -> Conceito implementado no script Add Cue
+[DEPRECATE] - ArmDisarm through dialog -> QLab Multi Toggle
+[DEPRECATE] - Toggle ARMING - > QLab Multi Toggle
+[DEPRECATE] - Turn off infinite loop -> QLab Time & Loops Multi Toggle
+[DEPRECATE] - Turn on infinite loop -> QLab Time & Loops Multi Toggle
+[DEPRECATE] - Create fade in -> Add Cue + Set Level
+[DEPRECATE] - Create fade out -> Add Cue + Set Level
+[DEPRECATE] - Create fade -> Add Cue
+[DEPRECATE] - Bump level - > Set Level
+[DEPRECATE] - Set crosspoints to current default -> Route cues to template.
+[DEPRECATE] - Route click tracks to channels -> Route cues to template.
+[DEPRECATE] - Route Soundcheck tracks to template -> Route cues to template.
+[DEPRECATE] - Route tracks to template -> Route cues to template.
+[DEPRECATE] - Set crosspoints to template -> Route cues to template.
+[DEPRECATE] - Set gangs to template -> Route cues to template.
+
+
+2025-10-29 | a667685
+Standardize "Add Section Heading" Script
+
+### Summary
+This commit updates and standardizes the section heading generator script for QLab cue lists.
+
+The script formerly known as `Add new section heading.applescript` has been refactored and replaced by `Add Section Heading.applescript`.
+The new version follows the QLab Advance Scripts Project conventions and is more reliable for show use.
+
+---
+
+## 🔄 Renamed
+- `Add new section heading.applescript` ➜ `Add Section Heading.applescript`
+
+This brings the name in line with the rest of the library (`Add Cue`, `Add Fade`, etc.) and removes inconsistent casing.
+
+🧠 Behavioral Improvements
+1. Consistent cue creation
+
+The new script creates the heading/label cue in a predictable way (e.g. Group or Memo/Text cue acting as a visual divider) instead of relying on whatever was currently selected.
+
+2. Safer selection handling
+
+Old version: could depend on current selection and sometimes put the heading in the wrong place.
+
+New version: explicitly targets the main cue list / intended list instead of assuming selection state.
+
+3. Better defaults for the new heading
+
+The new version applies standardized properties to the heading cue, such as:
+
+Color (section color / label color)
+
+Name / prefix formatting (ex: === SECTION: Intro ===)
+
+Continue mode (usually do_not_continue)
+
+Armed state (usually disarmed so it won't fire on GO)
+
+This keeps section headers visually consistent across the workspace and prevents them from accidentally running.
+
+🛡️ Error Handling
+
+Wrapped critical operations in try/on error blocks.
+
+Clear alert if:
+
+there's no valid workspace,
+
+the script can't insert the heading where expected.
+
+Before: could silently fail or create a partial object.
+Now: fails gracefully and tells you what went wrong.
+
+🧩 Integration with the library
+
+Updated function/handler naming to follow the project style (createSectionHeadingCue(), initGlobals(), etc.).
+
+Uses the shared globals/utilities pattern so it behaves like the other “Add …” scripts.
+
+That makes this script callable from other scripts (for example, auto-dropping headings when building a show file from a template).
+
+📋 Changelog
+Added
+
+Standard metadata block (SCRIPT_DESCRIPTION, SCRIPT_VERSION, etc.).
+
+Centralized logic to insert a formatted section heading cue.
+
+Consistent styling for the heading cue (name, color, disarmed, no-continue).
+
+Safer execution with try/on error.
+
+Changed
+
+Renamed script to Add Section Heading.applescript for consistency.
+
+Stopped relying on current selection / playhead position to guess insert target.
+
+Normalized variable / handler naming to match the rest of the QLab Advance Scripts Project.
+
+Removed
+
+Legacy/non-standard naming and any ad-hoc behavior in Add new section heading.applescript that could create headings with inconsistent visual style.
+
+
+2025-10-29 | 7baa080
+New Scripts
+
+# 🚀 New QLab Automation Scripts Added
+
+This update introduces **a collection of new AppleScripts** designed to enhance and automate key QLab programming and audio workflows.
+All scripts follow the QLab Advance Scripts Project standards — including consistent metadata headers, modular handlers, and full compatibility with QLab 4.7+ on macOS 10.14.6+.
+
+---
+
+## 🎧 Audio & Level Utilities
+
+### **Audio Convert.applescript**
+> Converts selected cue audio files into a standard format (e.g. WAV, AIFF, 48kHz/24bit).
+
+### **Level Normalize.applescript**
+> Normalizes the volume of selected cues to achieve consistent playback levels.
+
+### **Set Level.applescript**
+> Sets or adjusts input/output levels (in dB) for selected cues.
+
+### **Trim Audio Silence.applescript**
+> Automatically trims silence from the beginning or end of audio cues.
+
+---
+
+## 🔊 Routing & Mixing Tools
+
+### **Route cues to template.applescript**
+> Copies routing parameters (crosspoints, trims, gangs, and levels) from a reference template cue to selected cues.
+
+### **Set crosspoints to current default.applescript**
+> Resets all cue crosspoints to the current default routing configuration.
+
+---
+
+## 🎬 Cue Management & Organization
+
+### **Add Cue.applescript**
+> Creates new cues (Audio, Video, Fade, Group, etc.) with preset attributes — color, name, continue mode — while maintaining the original selection context.
+
+### **Re-Target Files.applescript**
+> Updates the target media file of selected cues to new paths or newer versions.
+
+### **Reveal target audio file in finder.applescript**
+> Opens the Finder window showing the media file linked to the selected cue.
+
+### **Set Color.applescript**
+> Applies a color from the default palette to selected cues.
+
+### **Skip Disarmed Cues.applescript**
+> Automatically skips disarmed cues when executing “GO”.
+
+---
+
+## 🧠 Workflow & Metadata Automation
+
+### **QLab Multi Toggle.applescript**
+> Toggles multiple cue properties (Armed, Flagged, Autoload, etc.) simultaneously, supporting both relative and binary modes.
+
+### **Target version bump by filename.applescript**
+> Increments cue or file version numbers based on their filename (e.g. `v1.2` → `v1.3`).
+
+### **Target version bump by folder.applescript**
+> Increments cue or file version numbers based on the folder’s version tag (e.g. `Project v2.1` → `v2.2`).
+
+---
+
+## 🧩 Group & Structural Tools
+
+### **Load Parent Group to start of selected Child.applescript**
+> Moves the playhead to the start of the parent group containing the selected cue, allowing playback of the entire group from the beginning.
+
+---
+
+## 🏗️ Summary
+
+**Added:**
+- ➕ Cue creation utility (`Add Cue`)
+- 🎧 Audio tools (convert, normalize, trim)
+- 🔊 Routing automation (template routing, crosspoint reset)
+- 🎬 Cue management utilities (color, skip, re-target)
+- 🧠 Metadata/versioning automation
+- 🧩 Group navigation tool
+
+
+2025-10-29 | b727fe5
+Add Media Player Control Script
+
+# 🎛️ Commit: Add Media Player Control Script
+
+### 📌 Summary
+This new script — **`Media player control.applescript`** — adds the ability to remotely control **macOS media playback applications** such as **Spotify, Apple Music, VLC, and Tidal**, directly from within QLab or Script Editor.
+
+It provides unified media control commands (play, pause, next, previous, mute, volume adjustments, etc.) across different player apps using AppleScript’s inter-application messaging.
+
+⚙️ Core Features
+Feature	Description
+🎵 Cross-App Control	Controls multiple media apps: Spotify, Music (iTunes), VLC, Tidal
+⏯️ Playback Commands	Play, pause, next track, previous track, stop
+🔈 Volume Management	Set absolute volume level or adjust relative amount
+🔇 Mute Toggle	Quickly mute or unmute active player
+🧭 Dynamic Detection	Automatically detects which player is currently active
+📡 QLab Integration	Can be triggered from QLab Script cues to automate playback control
+🧠 Logic Overview
+
+Detect Active Player:
+
+Uses application "System Events" to check which of the supported apps is running.
+
+Send Commands:
+
+Depending on the active player, sends the proper AppleScript commands:
+
+Spotify: playpause, next track, previous track
+
+Music (iTunes): playpause, next track, previous track
+
+VLC: via play, pause, stop scripting interface
+
+Tidal: uses system-level shortcuts or AppleScript bridge if active
+
+Error Handling:
+
+Wrapped in try/on error blocks for every command to prevent interruptions.
+
+Displays user-friendly alerts if no player is running or command fails.
+
+Unified Handler Structure:
+
+Modular handlers such as:
+
+on togglePlayPause()
+
+on nextTrack()
+
+on previousTrack()
+
+on setVolume(level)
+
+on muteToggle()
+
+Easily reusable by other QLab scripts or automation processes.
+
+🧰 Functions (Handlers)
+Handler	Purpose
+on getActivePlayer()	Returns currently active or running media app
+on playMedia()	Sends play command to active app
+on pauseMedia()	Sends pause command
+on nextTrack()	Skips to the next song
+on previousTrack()	Goes back to previous track
+on togglePlayPause()	Toggles between play and pause
+on setVolume(level)	Sets a given volume (0–100)
+on muteToggle()	Mutes or unmutes current playback
+on stopMedia()	Stops playback completely
+
+
+2025-10-29 | 8cfe361
+[UPDATE] Refactor Import All Scripts → Download and Compile Script
+
+### 📌 Summary
+This update refactors and renames the script **`00 Import all to library`** into
+**`Download and Compile Script`**, aligning it with the **QLab Advance Scripts Project** standards and improving automation, modularity, and error handling.
+
+⚙️ Global Variables
+
+New configurable global properties:
+
+Property	Description
+ROOT_FOLDER_PATH	Defines the base folder where all scripts to install are located
+SEPARATE_PROCESS	Runs the script in a separate execution process
+SILENT_MODE	Disables user alerts and dialogs during automation
+SCRIPT_LIBRARY_PATH	Destination path (~/Library/Script Libraries/Qlab/)
+SUPPORTED_EXTENSIONS	Accepted file types: .scpt, .applescript, .txt
+🧠 Logic Improvements
+Before
+
+Scanned only the root folder.
+
+Performed direct copies of .scpt files without validating structure or compiling text files.
+
+After
+
+Performs recursive traversal of all subfolders.
+
+Recreates folder hierarchy inside the user library.
+
+Automatically compiles text files to .scpt using osacompile.
+
+Includes robust try/on error blocks for every critical operation.
+
+🧰 New Handlers
+Handler	Purpose
+initGlobals()	Initializes environment variables safely
+getScriptList()	Scans all subfolders and builds a list of scripts to import
+compileAndImportScript(file)	Compiles each file and imports it into the QLab library
+displaySummary()	Displays a summary of imported and failed scripts
+
+
+2025-10-29 | c376d26
+[REFACTOR] Merge import scripts into unified handler
+
+# File
+[REMOVE] - 00 Import scripts as links
+[REMOVE] - 00 Import scripts to cues
+[REMOVE] - 00 Retrieve metadata headers
+[ADD] - Import scripts as cues or linked
+
+# Changes:
+• Consolidated both import workflows (as links and as cues) into a single script.
+• Added runtime option to choose between “import as cue” or “import as link”.
+• Unified initialization logic for compatibility with Applescript Utilities.
+• Simplified file scanning and import loop to reduce redundancy.
+• Improved error handling and user notifications.
+• Updated script metadata (description, author, version, compatibility).
+• Reorganized property definitions and comments for readability.
+• Removed redundant calls to QLab API methods duplicated between scripts.
+• Improved compatibility with “Applescript Utilities” global variables.
+
+# Impact:
+- Centralizes all import functionality in one script.
+- Reduces code duplication and improves long-term maintainability.
+- Makes the workflow more flexible for importing large script sets.
+
+
+2021-10-01 | 51af4a8
+Create Set midi trigger of selected cue.applescript
+
+
+2021-10-01 | 9cb0fd5
+SQ Midi cue altered to SQ midi cue, enhancements
+
+
+2021-10-01 | 530c180
+Update documentation
+
+
+2021-10-01 | 364a608
+Allows setting of the OSC cue number
+
+
+2021-09-27 | 1ba2536
+Bug fix for gang-solution
+
+
+2021-09-27 | d2e2805
+Corrected function name
+
+
+2021-09-27 | d0145b9
+Can install specific git versions now
+
+
+2021-09-22 | 267c635
+Updated success indication
+
+
+2021-09-22 | 8f0061e
+Updated changelog
+
+
+2021-09-22 | 1cd6006
+Merge branch 'master' of https://github.com/bsmith96/Qlab-Scripts
+
+
+2021-09-22 | 84c73f0
+Update README.md
+
+
+2021-09-22 | e54b0c4
+Merge pull request #38 from bsmith96/git-clone-to-library
+
+Can now import directly from master on github
+
+2021-09-22 | 5cfdce5
+Can now import directly from master on github
+
+
+2021-09-22 | 7c7df89
+Add default location
+
+
+2021-09-22 | a8e2292
+Merge branch 'master' of https://github.com/bsmith96/Qlab-Scripts
+
+
+2021-09-22 | 1e91704
+Put back the dialog to choose folder
+
+
+2021-09-22 | 92cd9ba
+Delete build-library.yml
+
+2021-09-22 | c98afda
+Update build-library.yml
+
+2021-09-22 | 7781879
+Update build-library.yml
+
+2021-09-22 | fc525d2
+Update build-library.yml
+
+2021-09-22 | c35e78d
+Update build-library.yml
+
+2021-09-22 | d6c2cde
+Merge branch 'master' of https://github.com/bsmith96/Qlab-Scripts
+
+
+2021-09-22 | db447ac
+Test update to import to library
+
+
+2021-09-22 | cfd5aaf
+Update build-library.yml
+
+2021-09-22 | 3c6b36a
+Update build-library.yml
+
+2021-09-22 | bf662ec
+Create build-library.yml
+
+2021-09-22 | 1fba2cb
+Added badges to readme
+
+2021-09-19 | 581535b
+Added a rushed new SQ midi cue script
+
+
+2021-09-16 | 44f09b9
+Update README.md
+
+2021-09-16 | b66ffc1
+Update README.md
+
+2021-09-16 | abc7efc
+Fixed some ganging-based-issues
+
+
+2021-09-16 | 5e9a587
+Updated repo layout
+
+
+2021-09-16 | e3dbc30
+Update repo structure
+
+
+2021-09-16 | 7174a6d
+Added section heading script
+
+
+2021-09-12 | ef366f7
+Update Create OSC control cue.applescript
+
+
+2021-09-11 | 8ce08b0
+Update Create OSC control cue.applescript
+
+
+2021-09-11 | 83afdec
+Update README.md
+
+2021-09-11 | 38954e3
+Update Create OSC control cue.applescript
+
+
+2021-09-11 | 346ab22
+Create Create OSC control cue.applescript
+
+
+2021-08-26 | d85eb09
+WIP retrieve metadata function
+
+
+2021-08-26 | f075b75
+New script - convert EOS OSC to MSC
+
+
+2021-08-23 | 2fd0e08
+Moved common functions/subroutines to a separate script
+
+
+2021-07-27 | a9a7467
+More efficiently deals with ganged channels
+
+
+2021-07-26 | 182a2cc
+Routing scripts work with video as well as audio cues now
+
+
+2021-07-26 | cf3cd65
+No longer errors if no gang was set
+
+
+2021-07-26 | bf2ed3e
+Fixed to avoid conflicts with ganging
+
+
+2021-07-26 | 57854c8
+Assign global UDVs from script calling this script
+
+
+2021-07-26 | b804eef
+Semantics in notes
+
+
+2021-07-26 | 2c81281
+Update Bump level.applescript
+
+
+2021-07-26 | b9ca00e
+Added ability to set global variables for levels and routing scripts
+
+Also trimmed duplicate scripts based on this
+
+
+2021-07-25 | 8ef4bd6
+Bump channels (rather than only masters)
+
+
+2021-07-24 | 1d95ce7
+Fixed when playhead is not on a desk cue
+
+
+2021-07-24 | 7bd81a1
+Move to cut list works with numberless cues again
+
+
+2021-07-24 | 1f87167
+Fix arm through dialog when launched from qlab
+
+
+2021-07-24 | dff44ca
+Add SFX routing script
+
+Same as click tracks script with different UDVs
+
+
+2021-07-24 | 88fb3b8
+Avoids leaving valid numbers in the cut list
+
+
+2021-07-24 | d0f9d86
+Renamed folder
+
+
+2021-07-24 | 30694d6
+Creates "Script Libraries" folder if it doesn't exist
+
+
+2021-07-24 | bbcffb5
+All scripts now run as separate process
+
+
+2021-07-22 | 6366269
+Removed unnecessary declarations
+
+
+2021-07-22 | b6709b4
+Save New Version's dialog box is now in focus immediately
+
+Allows keyboard navigation
+
+
+2021-07-22 | 68dc72f
+Updated/new secondary cue list functionality
+
+
+2021-07-22 | 8709b92
+Renamed folder of adapted scripts
+
+
+2021-07-22 | 3896993
+New importer to import scripts to library.
+
+Can push up to date scripts to library and leave the Qlab file unaffected, but running the most up to date versions.
+
+
+2021-07-22 | 28169e3
+Added error catching
+
+
+2021-07-21 | 44ffa58
+Update fade cues to v2.0
+
+Move most actions into subroutines, and fix a couple of naming / functionality bugs
+
+
+2021-07-19 | 8fb6e8d
+Updates to "create fade cues"
+
+
+2021-07-19 | 6295c92
+Added easier variable altering
+
+Removed variables which change based on each project, and retrieves these variables from the notes of a particular memo cue. Variables which would need changing for different peoples' templates remain within the script as "user defined variables"
+
+
+2021-07-18 | 6d6bf00
+If there's only one template for the number of inputs, sets crosspoints automatically
+
+e.g. a single template for mono files can automatically update mono audio files you import.
+
+
+2021-07-18 | 79611e3
+Soundcheck routing updates a visual display of current routing
+
+
+2021-07-18 | 8e9f072
+Routing soundchecks v1.1 introduces toggling template names
+
+
+2021-07-18 | f1e5766
+Reorganised routing template scripts
+
+
+2021-07-17 | 1d0bb69
+Move routing scripts to new folder
+
+
+2021-07-17 | af9de0a
+New template routing scripts and refinement
+
+
+2021-07-17 | 2e0ffe0
+Added error catching for alternative script formatting
+
+
+2021-07-16 | 9e0be33
+Formatting
+
+
+2021-07-15 | 0a3bec6
+Allow user to define total number of Qlab channels
+
+
+2021-07-14 | 086fba3
+Added v1 of a multitrack recording script
+
+
+2021-07-03 | fb80306
+First draft of routing (e.g. click tracks) from teplates
+
+
+2021-07-03 | ea0fd16
+Continued WIP import as links
+
+Allows you to set User Defined Variables in the launcher script, but doesn't currently remove the defaults from the external compiled script.
+
+
+2021-07-01 | c76529f
+Started (incomplete) loading scripts as external files
+
+
+2021-06-16 | 1be2da0
+A bit of progress on automatic routing
+
+
+2021-06-16 | e6d1ac3
+Added some WIP click track routing scripts
+
+
+2021-05-04 | 60697b4
+Added Yamaha Rivage PM series desk programming options
+
+
+2021-04-24 | 34cac30
+Bug fixes + cleanup
+
+No longer writes cues out of order
+
+
+2021-04-23 | 0d17395
+Recordings will now be assigned to correct output
+
+Spoken Line Check v1.2
+
+
+2021-04-20 | 6801847
+Updated "import scripts" to v1.2
+
+
+2021-04-13 | c0f9fb3
+Added "select cues that loop infinitely"
+
+
+2021-04-10 | 7f67df3
+Merge pull request #23 from bsmith96/save-new-version
+
+Updated to v2, semantic versioning and fix
+
+2021-04-10 | 09add87
+Updated to v2, semantic versioning and fix
+
+
+2021-04-05 | 77b7793
+Removed installation app
+
+Won't open on other macs due to being from an unidentified developer
+
+
+2021-04-02 | 6ef6afe
+Add app to import cues
+
+
+2021-04-02 | 314173e
+Update .gitignore
+
+Allow compiled app upload
+
+2021-04-02 | 8391abc
+Add app to import cues
+
+
+2021-03-19 | 3177832
+Fix in save new version
+
+
+2021-03-19 | 3481ac2
+Update importer
+
+Now includes author & source name in the cue's notes
+
+
+2021-03-19 | c415148
+Cleanup unnecessary functions
+
+
+2021-03-18 | 7f6375d
+updated version number
+
+
+2021-03-17 | 2832d06
+Updated script version number
+
+
+2021-03-17 | 8ca7139
+Merge branch 'master' of https://github.com/bsmith96/Qlab-Scripts
+
+
+2021-03-17 | ea9f621
+Removed unnecessary function
+
+
+2021-03-17 | 4eb6638
+Add Desk Control
+
+2021-03-17 | f27503d
+Fixed less than or greater than symbol
+
+Symbols did not encode properly when copied into Qlab, replaced ≤ with <=
+
+
+2021-03-17 | d08ebc8
+Updated to import any script
+
+If the script doesn't contain all expected tags, it will still import
+
+
+2021-03-17 | 7fbfeb2
+Merge pull request #21 from streth11/ls9-desk-control
+
+LS9 desk control
+
+2021-03-17 | d71bc21
+remove file
+
+
+2021-03-17 | c19e60a
+LS9 desk control
+
+
+2021-03-17 | 1ac7714
+custom Fader
+
+
+2021-03-17 | 8575dae
+Update README.md
+
+2021-03-17 | e7cc556
+Updated script version
+
+
+2021-03-17 | 6393bb6
+Adapted move to cut list
+
+
+2021-03-17 | 11a043f
+Fixed error catching
+
+
+2021-03-17 | fe200f3
+Remove unnecessary function
+
+
+2021-03-17 | c3ede8f
+Create Preset desk to before next cue.applescript
+
+
+2021-03-17 | 465eed3
+send To Mix
+
+
+2021-03-17 | eb611bc
+oncue
+
+
+2021-03-17 | 09a8de5
+fader level
+
+
+2021-03-17 | af111d6
+Added variable cue list name
+
+
+2021-03-17 | 6a280f2
+Updated colouring of desk recall cues
+
+
+2021-03-17 | ee090fa
+Merge remote-tracking branch 'upstream/master'
+
+
+2021-03-17 | a6da19d
+Rename @description
+
+
+2021-03-17 | 097a904
+Updated readme & logs
+
+
+2021-03-17 | cadb19c
+Added script to import scripts to qlab
+
+
+2021-03-16 | 7526cdd
+Updated version numbers
+
+
+2021-03-16 | ab07688
+Updated fades to work with unnamed audio cues
+
+Uses file name now
+
+
+2021-03-16 | 6c8ef21
+Updated nested script
+
+Updated "Qlab 4" to "com.figure53.Qlab.4"
+
+
+2021-03-16 | a5939a5
+Fix SFX variants to work with different defaults
+
+
+2021-03-16 | 1798ef5
+python3 refactor
+
+
+2021-03-16 | 3d65109
+Updated tell "Qlab 4" to tell "com.figure53.Qlab.4"
+
+Works better across all systems
+
+
+2021-03-16 | 1d61546
+Update "tell application Qlab" references
+
+Corrected references to tells
+
+
+2021-03-16 | a44c76f
+init midi stuff
+
+
+2021-03-16 | b19f980
+Merge branch 'master' of https://github.com/bsmith96/Qlab-Scripts
+
+
+2021-03-16 | b8cf623
+Update Create CLQL scene recall with name.applescript
+
+
+2021-03-16 | c63375f
+Update README.md
+
+2021-03-16 | 4dc5d69
+Update README.md
+
+2021-03-16 | 7f3bfc9
+Update Create link to select playback variants in rig check.applescript
+
+
+2021-03-16 | 619f52f
+Updated readme and reorganised repo
+
+
+2021-03-16 | f8e1272
+Update README.md
+
+
+2021-03-16 | 676abfa
+Update README.md
+
+
+2021-03-16 | 73d896c
+Updated Readme
+
+
+2021-03-16 | 9543ff1
+Updated script headers
+
+Also refined a few scripts
+
+
+2021-03-15 | f5ea2c0
+Update README.md
+
+2021-03-15 | acda9c4
+Fixed functionality with stop cues
+
+
+2021-03-15 | 76b8193
+Restructured repository
+
+
+2021-03-15 | 5f55e8a
+Update README.md
+
+2021-03-15 | 99897f4
+Merge pull request #16 from bsmith96/Dynamic-load-to-time
+
+Dynamic load to time
+
+2021-03-15 | 6ad3548
+Deleted old versions of dynamic load to time
+
+
+2021-03-15 | 904539a
+Completed v2 of dynamic load to time
+
+
+2021-03-15 | be21bd8
+Started work on new version of dynamic load to time
+
+
+2021-03-15 | 2c0ff1a
+Started updating metadata
+
+
+2021-03-12 | ea6ab87
+Create Save New Version.applescript
+
+
+2021-03-11 | f0d0113
+Added cues to start cues at loops
+
+Initial drafts
+
+
+2021-03-06 | 0615959
+Fixed output levels with different defaults
+
+If the default output levels are not all faders at -inf, the script now returns correctly routed audio files.
+
+
+2021-03-04 | fa140e2
+Now replaces previous versions automatically
+
+Deletes pre-existing Line Check cues and audio files generated by the script.
+
+
+2021-03-02 | 8900690
+Update README.md
+
+2021-03-02 | 76bd30f
+Update README.md
+
+2021-03-02 | 3c62c4e
+Update README.md
+
+2021-03-02 | d4eac79
+Update README.md
+
+2021-03-02 | 46ae9c3
+Update LICENSE
+
+2021-03-02 | d5a3215
+Added license (MIT)
+
+2021-03-02 | fbf6929
+Added additional scripts
+
+Stems versioning and some misc scripts, kindly borrowed from samschloegel
+
+
+2021-03-01 | 3027c21
+Fixed spoken output script
+
+Fixed so you don't need the title cue, and so it doesn't confuse the final spoken cue
+
+
+2021-03-01 | e7e5e62
+Update README.md
+
+2021-03-01 | f3dd018
+Updated Spoken Line Check Cues
+
+Fixed a number of issues including automating folder setting, tidying up script, replacing sub spoken cue with a specific sound.
+
+
+2021-02-28 | 1afdfba
+Added Sub v1.wav sound for line checks
+
+A simple musical sub impulse
+
+
+2021-02-27 | 3520a66
+Fixed duplicate variable name
+
+Replaced one instance of outputNumber with outputCount
+
+
+2021-02-26 | 084e95a
+Update README.md
+
+Quick fix of formatting
+
+
+2021-02-26 | ef1ac69
+Update README.md
+
+Started readme.md
+
+
+2021-02-26 | 176dff5
+Completed Line Check Automation script
+
+You have to put in the list of output names in the correct or manually, and the location and a couple of settings, and it does the rest manually
+
+
+2021-02-25 | 410df72
+Started new script to create line check text-to-voice files
+
+Not fully functioning yet, but first draft script.
+
+
+2021-02-24 | 8fb184d
+Create Speak output names.applescript
+
+
+2021-02-18 | 36dde69
+Cleanup
+
+Remove alt-space character that had been mistakenly used on several scripts.
+
+
+2021-02-17 | c6d39d0
+Adding current drafts of all scripts
+
+All scripts from within my Qlab template, dated 2020 04 14.
+
+
+2021-02-15 | ea864ad
+Initial commit

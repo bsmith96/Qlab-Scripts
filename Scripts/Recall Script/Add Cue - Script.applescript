@@ -7,7 +7,7 @@ set EDIT_ONLY to true -- Run only in Edit mode
 
 global TARGET_LIST_NAME, CUE_TYPE, APPEND_TARGET_TO_NAME, USE_DIRECT_SELECTION_TARGET, ADD_CUE_POPUP, CREATE_LIST_IF_MISSING, SET_CUE_ARMED, SET_CUE_CONTINUE, SET_CUE_AUTOLOAD, SET_CUE_FLAGGED, SKIP_IF_DISARMED
 
-set TARGET_LIST_NAME to ""
+--set TARGET_LIST_NAME to ""
 set CUE_TYPE to "script" -- "audio", "video", "start", "pause", "stop", "devamp", "fade"....
 --set APPEND_TARGET_TO_NAME to true
 --set USE_DIRECT_SELECTION_TARGET to true

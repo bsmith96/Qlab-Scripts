@@ -148,12 +148,26 @@ final class Picker: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSSear
     @objc func finish() { print(picks.order.map { String($0+1) }.joined(separator:",")); cancelPick() }
 }
 
+func installEditingMenu(_ app: NSApplication) {
+    let bar = NSMenu()
+    bar.addItem(NSMenuItem())
+    let edit = NSMenu(title: "Edit")
+    bar.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
+    for (title, action, key) in [("Undo","undo:","z"), ("Redo","redo:","Z"),
+                                 ("Cut","cut:","x"), ("Copy","copy:","c"),
+                                 ("Paste","paste:","v"), ("Select All","selectAll:","a")] {
+        edit.addItem(withTitle: title, action: NSSelectorFromString(action), keyEquivalent: key)
+    }
+    app.mainMenu = bar
+}
+
 if CommandLine.arguments.count != 3 { exit(2) }
 let lines = try String(contentsOfFile:CommandLine.arguments[1],encoding:.utf8)
 let rows = lines.split(separator:"\n").map { $0.components(separatedBy:"\t") }
 guard !rows.isEmpty, rows.allSatisfy({ $0.count == 4 }) else { exit(2) }
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
+installEditingMenu(app)
 let picker = Picker(rows:rows,targets:CommandLine.arguments[2].split(separator:",").map(String.init))
 DispatchQueue.main.async {
     picker.panel.center()

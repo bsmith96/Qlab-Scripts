@@ -27,8 +27,12 @@ on run argv
  if FADE_POPUP or GROUP_POPUP or FADE_INTENSITY is not 0.75 then error "Fade settings"
  u's initHeadingConfig()
  if MEMO_AUTO_CONTINUE then error "Heading continue"
- if v is 4 and HEADING_POSITION is not "after" then error "V4 position"
- if v is 5 and HEADING_POSITION is not "section" then error "V5 position"
+ if HEADING_POSITION is not "section" then error "Default heading position"
+ repeat with placement in {"after", "before", "section"}
+  set HEADING_POSITION to contents of placement
+  u's initHeadingConfig()
+  if HEADING_POSITION is not (contents of placement) then error "Explicit heading position"
+ end repeat
  u's initNamingFor("q name")
  if APPLY_TO is not "q name" or FORBIDDEN_EXTENSIONS is not {".aaf",".mp3",".wav",".mp4",".mov"} then error "Naming"
  u's initTimeLoopsConfig()

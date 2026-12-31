@@ -39,6 +39,22 @@ class Tests(unittest.TestCase):
                                 '/workspace/W/thump','/workspace/W/runningOrPausedCues',
                                 '/workspace/W/cue_id/ID/armed','/workspace/W/cue_id/ID/fileTarget'])
 
+    def test_qlab4_polling(self):
+        cue = dict(number='42', name='Áudio', uniqueID='ID', type='Audio')
+        def reply(path, data):
+            return message('/reply/workspace/W/'+path, json.dumps(dict(status='ok',data=data)))
+        sock = MagicMock()
+        sock.recv.side_effect = [reply('connect','ok'),reply('thump','thump')] + [
+            reply('runningOrPausedCues', rows) for rows in ([],[cue],[cue],[])] + [b'']
+        with patch('logger.QLAB_MAJOR',4), patch('logger.socket.create_connection') as conn, patch.object(Inputs,'poll',return_value=True):
+            conn.return_value.__enter__.return_value=sock
+            with self.assertRaises(EOFError):
+                monitor(self.log,'',Inputs(None,None))
+        sent = [list(Stream().feed(c.args[0]))[0][0] for c in sock.sendall.call_args_list]
+        self.assertNotIn('/workspace/W/listen', sent)
+        self.assertEqual(self.events().count('cue/start'),1)
+        self.assertEqual(self.events().count('cue/stop'),1)
+
     def test_recovery(self):
         self.log.add('operator','note',('=1+2','í'),'</script><script>')
         self.log.add('operator','marker',details='=1+2')

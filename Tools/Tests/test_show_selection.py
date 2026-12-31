@@ -23,9 +23,16 @@ class ShowSelection(unittest.TestCase):
             script.write_text(source)
             compiled = folder / "test.scpt"
             subprocess.run(["osacompile", "-o", compiled, script], check=True)
-            checks = """global FOCUS_DIALOGS
+            checks = """use framework "AppKit"
+use scripting additions
+global FOCUS_DIALOGS
 on run argv
- set u to load script POSIX file (item 1 of argv)
+ set libFile to (POSIX file (item 1 of argv)) as alias
+ set u to load script libFile
+ u's focusDialog({uiFocus:false})
+ u's focusDialog({uiFocus:false})
+ set editMenu to (current application's NSApplication's sharedApplication()'s mainMenu()'s itemWithTitle:"Edit")'s submenu()
+ if ((editMenu's itemArray()'s valueForKey:"keyEquivalent") as list) is not {"z","Z","x","c","v","a"} then error "Edit shortcuts"
  if u's wantsDialogFocus({}) then error "Utilities must default to false"
  if u's wantsDialogFocus({uiTitle:"Show Day & Cast Selector"}) then error "title"
  if not (u's wantsDialogFocus({uiFocus:true})) then error "opt in"
@@ -93,6 +100,8 @@ end repeat
         src=(ROOT/'Tools/Shared/ShowCuePicker.swift').read_text().split('if CommandLine.arguments.count')[0]
         src+=r'''
 let app = NSApplication.shared
+installEditingMenu(app)
+assert(app.mainMenu?.item(withTitle:"Edit")?.submenu?.items.map { $0.keyEquivalent } == ["z","Z","x","c","v","a"])
 let picker = Picker(rows:(0..<80).map { ["Q"+String($0),"Start","Name","List"] },targets:["001","002","003"])
 assert(picker.panel.canBecomeMain && picker.panel.canBecomeKey)
 picker.panel.contentView!.layoutSubtreeIfNeeded()

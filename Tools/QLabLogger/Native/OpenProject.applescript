@@ -11,8 +11,11 @@ on open location addressText
         return
     end try
     activate
-    display dialog "Abrir no QLab 5?" & return & projectPath & return & return & "A abertura pode disparar cues automaticamente." with title "QLab Show Logger" buttons {"Cancelar", "Abrir projeto"} default button "Abrir projeto" cancel button "Cancelar"
-    tell application id "com.figure53.QLab.5"
+    set targetMajor to "5"
+    if projectPath ends with ".qlab4" then set targetMajor to "4"
+    set targetApp to "com.figure53.QLab." & targetMajor
+    display dialog "Abrir no QLab " & targetMajor & "?" & return & projectPath & return & return & "A abertura pode disparar cues automaticamente." with title "QLab Show Logger" buttons {"Cancelar", "Abrir projeto"} default button "Abrir projeto" cancel button "Cancelar"
+    tell application id targetApp
         activate
         open (POSIX file projectPath)
     end tell
@@ -42,11 +45,12 @@ end editSessionNote
 
 on runtimePath(fileName)
     set rootDir to (POSIX path of (path to library folder from user domain))
-    set managedDir to rootDir & "Script Libraries/Qlab/V5/Tools/Show Logger Runtime/"
-    try
-        do shell script "/usr/bin/test -d " & quoted form of managedDir
-        return managedDir & fileName
-    on error
-        return rootDir & "Application Support/QLab Show Logger/" & fileName
-    end try
+    repeat with major in {"4", "5"}
+        set managedFile to rootDir & "Script Libraries/Qlab/V" & major & "/Tools/Show Logger Runtime/" & fileName
+        try
+            do shell script "/usr/bin/test -f " & quoted form of managedFile
+            return managedFile
+        end try
+    end repeat
+    return rootDir & "Application Support/QLab Show Logger/" & fileName
 end runtimePath

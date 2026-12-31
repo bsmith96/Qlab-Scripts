@@ -41,10 +41,10 @@ tell application id "com.figure53.QLab.4" to tell QS_WORKSPACE
 		end if
 		set thecue to last item of selectedCues
 		if armed of thecue is false then
-			set previousID to unique id of thecue
+			set previousID to uniqueID of thecue
 			moveSelectionDown
 			if (count of selected) is 0 then exit repeat
-			if unique id of last item of (selected as list) is previousID then exit repeat
+			if uniqueID of last item of (selected as list) is previousID then exit repeat
 		else
 			set doSkip to false
 		end if

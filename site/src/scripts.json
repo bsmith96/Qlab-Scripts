@@ -1,0 +1,272 @@
+{
+  "Marker Tools": {
+    "group": "Tools",
+    "guide": "Marker-Tools",
+    "pt": "Importe, exporte e ajuste marcadores de áudio ou crie uma linha do tempo."
+  },
+  "Show Selection": {
+    "group": "Tools",
+    "guide": "Show-Selection",
+    "pt": "Selecione listas de cues ou integrantes do elenco e atualize os alvos das cues de controle."
+  },
+  "Main Volume": {
+    "group": "Cue",
+    "guide": "Set-Level",
+    "pt": "Ajuste o volume principal de um patch de saída em tempo real."
+  },
+  "Add Cue": {
+    "group": "Cue",
+    "guide": "Add-Cue",
+    "pt": "Crie uma cue com o tipo, o alvo e a lista configurados."
+  },
+  "Apply Cue Template": {
+    "group": "Cue",
+    "guide": "Apply-Cue-Template",
+    "pt": "Aplique o roteamento de um modelo às cues selecionadas."
+  },
+  "Cue Expiration Control": {
+    "group": "Tools",
+    "guide": "Cue-Expiration",
+    "pt": "Consulte o estado do monitor de validade do workspace ou interrompa o monitoramento."
+  },
+  "Add Section Heading": {
+    "group": "Tools",
+    "guide": "Add-Section-Heading",
+    "pt": "Insira uma cue Memo como título de seção."
+  },
+  "Audio Convert": {
+    "group": "Cue",
+    "guide": "Audio-Convert",
+    "pt": "Abra o Media Convert para converter arquivos de áudio."
+  },
+  "AutoSave": {
+    "group": "Files",
+    "guide": "AutoSave",
+    "pt": "Crie uma cópia de segurança do workspace atual."
+  },
+  "AutoSave_Close": {
+    "group": "Files",
+    "guide": "AutoSave",
+    "pt": "Encerre o aplicativo AutoSave_DEMO."
+  },
+  "AutoSave_Open": {
+    "group": "Files",
+    "guide": "AutoSave",
+    "pt": "Inicie o aplicativo AutoSave_DEMO."
+  },
+  "Bundle & organize": {
+    "group": "Files",
+    "guide": "Bundle-organize",
+    "pt": "Copie ou mova os arquivos de mídia do workspace para pastas organizadas."
+  },
+  "Clean or Reset Cue Name": {
+    "group": "Tools",
+    "guide": "Clean-or-Reset-Cue-Name",
+    "pt": "Limpe os nomes das cues ou restaure os nomes padrão."
+  },
+  "Create Line Check Cues": {
+    "group": "Tools",
+    "guide": "Create-Line-Check-Cues",
+    "pt": "Crie um grupo de teste de saídas de áudio na lista de destino."
+  },
+  "Cue Adjust Selection": {
+    "group": "Cue",
+    "guide": "Cue-Adjust-Selection",
+    "pt": "Ajuste em lote as propriedades das cues selecionadas."
+  },
+  "Cue Expiration Monitor": {
+    "group": "Tools",
+    "guide": "Cue-Expiration",
+    "pt": "Monitore a posição na lista e o alvo atual das cues com validade configurada."
+  },
+  "Devamp Beat Grid": {
+    "group": "Tools",
+    "guide": "Devamp-Beat-Grid",
+    "pt": "Adicione marcadores de corte em intervalos regulares de batidas."
+  },
+  "Import and export csv": {
+    "group": "Files",
+    "guide": "Import-and-export-csv",
+    "pt": "Transfira dados de cues entre o QLab e arquivos de texto delimitado."
+  },
+  "Jump to End": {
+    "group": "View",
+    "guide": "Jump-to-End",
+    "pt": "Inicie a reprodução da cue selecionada perto do final."
+  },
+  "Label files in use": {
+    "group": "Files",
+    "guide": "Label-files-in-use",
+    "pt": "Marque no Finder os arquivos usados pelo workspace."
+  },
+  "Level Normalize": {
+    "group": "Cue",
+    "guide": "Level-Normalize",
+    "pt": "Meça a sonoridade e ajuste as cues a uma referência em LUFS."
+  },
+  "Loop Cue": {
+    "group": "SFX Variations",
+    "guide": "Loop-Cue",
+    "pt": "Repita uma cue indefinidamente ou por um número definido de vezes."
+  },
+  "Media Convert": {
+    "group": "Cue",
+    "guide": "Media-Convert",
+    "pt": "Converta mídias e extraia faixas individuais para o workspace."
+  },
+  "Media player control": {
+    "group": "Control",
+    "guide": "Media-player-control",
+    "pt": "Controle a reprodução no player de mídia selecionado."
+  },
+  "Move to Cut List": {
+    "group": "Tools",
+    "guide": "Move-to-Cut-List",
+    "pt": "Mova as cues selecionadas para a lista de cortes e desative seus gatilhos."
+  },
+  "Navigate Cues": {
+    "group": "View",
+    "guide": "Navigate-Cues",
+    "pt": "Selecione cues por estado, cor, saída ou alvo em comum."
+  },
+  "Next": {
+    "group": "Control",
+    "guide": "Playhead",
+    "pt": "Mova o cursor de reprodução para a próxima cue."
+  },
+  "Previous": {
+    "group": "Control",
+    "guide": "Playhead",
+    "pt": "Mova o cursor de reprodução para a cue anterior."
+  },
+  "QLab Multi Toggle": {
+    "group": "Cue",
+    "guide": "QLab-Multi-Toggle",
+    "pt": "Alterne o estado de várias cues, incluindo ativação, sinalização e carregamento automático."
+  },
+  "QLab Time & Loops Multi Toggle": {
+    "group": "Cue",
+    "guide": "QLab-Time-Loops-Multi-Toggle",
+    "pt": "Ajuste tempos, repetições, velocidade de reprodução e afinação das cues selecionadas."
+  },
+  "Random Repeat Cue": {
+    "group": "SFX Variations",
+    "guide": "Random-Repeat-Cue",
+    "pt": "Inicie e pare a cue de destino em intervalos aleatórios."
+  },
+  "Re-Target Files": {
+    "group": "Cue",
+    "guide": "Re-Target-Files",
+    "pt": "Substitua ou reconecte arquivos de mídia, inclusive por seleção indireta."
+  },
+  "Record_logic": {
+    "group": "Control",
+    "guide": "Record-logic",
+    "pt": "Envie o atalho de gravação para o Logic Pro X e retorne ao QLab."
+  },
+  "Renumber select cues": {
+    "group": "Tools",
+    "guide": "Renumber-select-cues",
+    "pt": "Renumere as cues selecionadas com zeros à esquerda, prefixos e sufixos configuráveis."
+  },
+  "Reveal target audio file in finder": {
+    "group": "Cue",
+    "guide": "Reveal-target-audio-file-in-finder",
+    "pt": "Mostre o arquivo da cue no Finder, seguindo um alvo intermediário se necessário."
+  },
+  "Route cues to template": {
+    "group": "Cue",
+    "guide": "Route-cues-to-template",
+    "pt": "Nome antigo de Apply Cue Template. Prefira o script atual."
+  },
+  "Sanitize Q Name": {
+    "group": "Tools",
+    "guide": "Sanitize-Q-Name",
+    "pt": "Remova extensões de arquivo dos nomes das cues e, se quiser, renumere as cues."
+  },
+  "Save New Version": {
+    "group": "Files",
+    "guide": "Save-New-Version",
+    "pt": "Salve uma nova versão do workspace com numeração incremental."
+  },
+  "Selected Cue": {
+    "group": "Control",
+    "guide": "Playhead",
+    "pt": "Mova o cursor de reprodução até a única cue selecionada."
+  },
+  "Set Color": {
+    "group": "Cue",
+    "guide": "Set-Color",
+    "pt": "Aplique uma cor às cues ou às listas de cues."
+  },
+  "SET COLOR BY TYPE": {
+    "group": "Tools",
+    "guide": "SET-COLOR-BY-TYPE",
+    "pt": "Atribua cores de acordo com o tipo de cue."
+  },
+  "Set Level": {
+    "group": "Cue",
+    "guide": "Set-Level",
+    "pt": "Defina níveis absolutos ou relativos para as cues e os canais da matriz de áudio."
+  },
+  "Show Logger": {
+    "group": "Tools",
+    "guide": "Show-Logger",
+    "pt": "Controle o gravador de um workspace do QLab 5."
+  },
+  "Show Mode": {
+    "group": "View",
+    "guide": "Show-Mode",
+    "pt": "Alterne o workspace ativo entre Show Mode e Edit Mode."
+  },
+  "Shuffles child cues inside a Group": {
+    "group": "SFX Variations",
+    "guide": "Shuffles-child-cues-inside-a-Group",
+    "pt": "Embaralhe as cues de um grupo e configure a reprodução em sequência automática."
+  },
+  "Skip Disarmed Cues": {
+    "group": "Cue",
+    "guide": "Skip-Disarmed-Cues",
+    "pt": "Envie GO e avance pulando as cues desarmadas."
+  },
+  "Speaker Polarity Check": {
+    "group": "Tools",
+    "guide": "Speaker-Polarity-Check",
+    "pt": "Verifique a polaridade dos alto-falantes com áudio de teste."
+  },
+  "SPLIT selected Audio Cue at waveform cursor": {
+    "group": "Cue",
+    "guide": "SPLIT-selected-Audio-Cue-at-waveform-cursor",
+    "pt": "Divida a cue de áudio selecionada na posição do cursor da forma de onda."
+  },
+  "Startup Scripts": {
+    "group": "Tools",
+    "guide": "Startup-Scripts",
+    "pt": "Inicie os scripts configurados ou mostre o Memo de configuração."
+  },
+  "Switch List Cue": {
+    "group": "View",
+    "guide": "Switch-List-Cue",
+    "pt": "Alterne para uma lista de cues pelo nome ou índice."
+  },
+  "Trim Audio Silence": {
+    "group": "Cue",
+    "guide": "Trim-Audio-Silence",
+    "pt": "Detecte e corte o silêncio nas cues de áudio e vídeo selecionadas."
+  },
+  "U- load nest of cues to waveform CURSOR": {
+    "group": "Cue",
+    "guide": "U-load-nest-of-cues-to-waveform-CURSOR",
+    "pt": "Carregue cues aninhadas na posição do cursor da forma de onda."
+  },
+  "Undo Go": {
+    "group": "View",
+    "guide": "Undo-Go",
+    "pt": "Interrompa a sequência do último GO e cancele os tempos de espera iniciais ativos."
+  },
+  "Update Cue Expiration": {
+    "group": "Tools",
+    "guide": "Cue-Expiration",
+    "pt": "Indexe no Memo EXP.CONFIG as cues marcadas com EXP:: TRUE e seus alvos."
+  }
+}

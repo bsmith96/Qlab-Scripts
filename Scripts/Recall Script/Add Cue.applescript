@@ -7,7 +7,7 @@ set EDIT_ONLY to true -- Run only in Edit mode
 
 global TARGET_LIST_NAME, CUE_TYPE, APPEND_TARGET_TO_NAME, USE_DIRECT_SELECTION_TARGET, ADD_CUE_POPUP, CREATE_LIST_IF_MISSING, LEVEL_DB, LEVEL_MATRIX_LIST, FADE_DURATION, FADE_MODE, FADE_STOP_TARGET, FADE_POPUP, SET_CUE_ARMED, SET_CUE_CONTINUE, SET_CUE_AUTOLOAD, SET_CUE_FLAGGED, SKIP_IF_DISARMED
 
-set TARGET_LIST_NAME to ""
+--set TARGET_LIST_NAME to ""
 set pickedType to choose from list {"group", "audio", "mic", "video", "camera", "light", "fade", "text", "network", "midi", "midi file", "timecode", "start", "stop", "pause", "load", "reset", "devamp", "goto", "target", "arm", "disarm", "wait", "memo", "script"} with prompt "Choose cue type"
 if pickedType is false then return
 set CUE_TYPE to item 1 of pickedType

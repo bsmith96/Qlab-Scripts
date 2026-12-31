@@ -1,0 +1,97 @@
+---
+import Contents from '../Contents.astro'
+import Start from '../Start.astro'
+import Theme from '../Theme.astro'
+import Appearance from '../Appearance.astro'
+import Logo from '../Logo.astro'
+import '@fontsource-variable/manrope'
+import '@fontsource/ibm-plex-mono/400.css'
+import '../style.css'
+
+import {groups,repo,scripts} from '../catalog'
+import {ArrowUpRight,Search,ChevronDown,Monitor,Radio,ClipboardList,RefreshCw} from 'lucide-astro'
+const docs=import.meta.env.BASE_URL+'docs/'
+const appText=['Install and update scripts and shared libraries.','Control your workspace in a browser and share individual tabs.','Record shows and export the playback history.','Convert files between supported formats.']
+const apps=[
+ [Monitor,'Scripts Manager','Manager'],
+ [Radio,'QLab Remote','Remote'],
+ [ClipboardList,'Show Logger','Show-Logger'],
+ [RefreshCw,'QLab Exchange','Exchange']]
+---
+<!doctype html>
+<html lang="en"><head><Appearance/><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/><title>QLab Advanced Scripts</title></head>
+<body id="inicio">
+<Contents/>
+<header><div class="wrap bar">
+<Logo/>
+<nav><a href={docs+"Contents/"}>Guides</a><a href="#start">Get started</a><a href={docs+"Scripts/"}>Scripts</a><a href="#apps">Apps</a><a href="#guia">Installation</a></nav>
+<div class="prefs"><Theme/></div>
+<a class="github" href={repo}>GitHub <ArrowUpRight size={17}/></a>
+</div></header>
+<main>
+<Start/>
+<section class="wrap section" id="scripts">
+<div class="heading"><h2>Script library <small id="count">{scripts.length}</small></h2>
+<div class="filters"><label><Search size={18}/><input type="search" placeholder="Search scripts..." aria-label="Search scripts"/></label>
+<select aria-label="QLab version"><option value="">All versions</option><option value="5">QLab 5</option><option value="4">QLab 4</option></select></div></div>
+<div class="tabs"><button data-group="" aria-pressed="true">All</button>
+{Object.keys(groups).map((group)=><button data-group={group} aria-pressed="false">{group} <sup>{scripts.filter(s=>s.category===group).length}</sup></button>)}</div>
+<div class="grid">{scripts.map(({title,category,links,slug},i)=>{
+ return <article hidden={i>=6} data-cat={category} data-versions={links.map(l=>l.version).join('')}>
+ <div class="line"><a class="category" href={'?category='+encodeURIComponent(category)+'#scripts'}>{category}</a>{links.map(l=><a class="badge" href={'?qlab='+l.version+'#scripts'}>QLab {l.version}</a>)}</div>
+ <h3><a href={docs+slug+"/"}>{title} <span aria-hidden="true">→</span></a></h3><p>{links[0].desc}</p>
+ </article>
+})}</div>
+<p id="empty" hidden>No scripts found. Try a different search or filter.</p>
+<button id="more">Show more scripts <ChevronDown size={17}/></button>
+</section>
+<section class="wrap section" id="apps"><h2>Apps</h2><div class="grid">{apps.map(([Icon,title,path],i)=><a href={docs+path+'/'}><Icon/><h3>{title} →</h3><p>{appText[i]}</p></a>)}</div></section>
+<section class="wrap section" id="guia"><h2>How to install</h2><ol>
+<li><a href={repo+'/archive/refs/heads/master.zip'}>Download the full repository (.zip)</a> and unzip it on your Mac. Keep Scripts and Tools together.</li>
+<li>Open QLab Advanced Scripts Manager in Tools and select the root of the extracted repository.</li>
+<li>Choose QLab 4 or 5, select <strong>Install / Update</strong> and review the plan before applying it. Repeat for the other version if needed.</li>
+</ol><a href={docs+'Installation/'}>Check requirements and dependencies ↗</a></section>
+</main><footer class="wrap">QLab Advanced Scripts · Independent project <a href={repo+'/blob/master/CHANGELOG.md'}>Changelog</a><a href="#inicio">Back to top ↑</a></footer>
+<script>
+const cards=Array.from(document.querySelectorAll('article'))
+const tabs=document.querySelectorAll<HTMLButtonElement>('.tabs button')
+const search=document.querySelector('input')!, version=document.querySelector('select')!, more=document.querySelector('#more')!
+const query=new URLSearchParams(location.search)
+let cat=query.get('category')||'',limit=6
+if(!Array.from(tabs).some(t=>t.dataset.group===cat))cat=''
+if(['4','5'].includes(query.get('qlab')||''))version.value=query.get('qlab')!
+search.value=query.get('q')||''
+const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function update(reset=true){
+ if(reset)limit=6
+ tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.group===cat)))
+ const url=new URL(location.href)
+ for(const [key,val] of Object.entries({category:cat,qlab:version.value,q:search.value})){
+   if(val)url.searchParams.set(key,val)
+   else url.searchParams.delete(key)
+ }
+ history.replaceState(null,'',url)
+ let n=0
+ for(const card of cards){
+ const match=(!cat||card.dataset.cat===cat)&&card.dataset.versions!.includes(version.value)&&normalize(card.textContent!).includes(normalize(search.value.trim()))
+ card.hidden=!match||++n>limit
+ }
+ document.querySelector('#count')!.textContent=String(n)
+ document.querySelector('#empty')!.toggleAttribute('hidden',!!n)
+ more.toggleAttribute('hidden',n<=limit)
+}
+tabs.forEach(tab=>tab.onclick=()=>{cat=tab.dataset.group!;update()})
+document.querySelectorAll<HTMLAnchorElement>('article .line a').forEach(link=>link.onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+ e.preventDefault()
+ const params=new URL(link.href).searchParams
+ if(params.has('category'))cat=params.get('category')!
+ if(params.has('qlab'))version.value=params.get('qlab')!
+ update()
+ document.querySelector('#scripts')?.scrollIntoView()
+})
+search.oninput=version.onchange=()=>update()
+more.addEventListener('click',()=>{limit+=9;update(false)})
+update(false)
+</script>
+</body></html>

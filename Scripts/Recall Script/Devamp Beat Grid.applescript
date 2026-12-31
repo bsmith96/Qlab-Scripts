@@ -32,6 +32,6 @@ property SCRIPT_DESCRIPTION : "Adds slice markers at fixed beat intervals."
 property SEPARATE_PROCESS : false
 property SCRIPT_AUTHOR : "Antonio Nunes"
 property URL : "https://github.com/antoniondc/Qlab-Scripts/wiki/Devamp-Beat-Grid"
-property QLAB_COMPATIBILITY : "5"
+property QLAB_COMPATIBILITY : "4, 5"
 property REQUIRES_PERMISSIONS : "Automation (QLab)"
 property DEPENDENCIES : "Applescript Utilities.scpt 1.15.1+, Devamp Beat Grid.scpt"

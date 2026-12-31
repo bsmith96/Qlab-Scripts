@@ -59,3 +59,6 @@ Thumbs.db
 !/Templates/Default v5.qlab5
 !/Templates/Default v5_Free.qlab5
 *.qlab[345]backup
+
+# Local pnpm cache
+/.pnpm-store/

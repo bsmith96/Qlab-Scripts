@@ -1,0 +1,61 @@
+---
+import Contents from '../../Contents.astro'
+import {steps} from '../../learn'
+import Theme from '../../Theme.astro'
+import Appearance from '../../Appearance.astro'
+import Logo from '../../Logo.astro'
+import '../../style.css'
+import '@fontsource-variable/manrope'
+import '@fontsource/ibm-plex-mono/400.css'
+import Media from '../../Media.astro'
+import {ArrowLeft} from 'lucide-astro'
+import {scripts} from '../../catalog'
+
+export function getStaticPaths(){
+ const files=import.meta.glob('../../wiki/*.md')
+ const routes=new Map(Object.keys(files).map(path=>{
+   const slug=path.split('/').pop().slice(0,-3)
+   return [slug,slug]
+ }))
+ for(const script of scripts){
+   if(!routes.has(script.guide))throw Error(script.guide)
+   if(!routes.has(script.slug))routes.set(script.slug,script.guide)
+ }
+ return [...routes].map(([slug,guide])=>({params:{slug},props:{guide}}))
+}
+const {guide}=Astro.props
+const stage=steps.findIndex(s=>s.slug===guide)
+const script=scripts.find(s=>s.slug===Astro.params.slug)
+const base=import.meta.env.BASE_URL
+const files=import.meta.glob('../../wiki/*.md')
+const doc=await files['../../wiki/'+guide+'.md']()
+const title=script?.title||doc.frontmatter.title||guide
+const html=(await doc.compiledContent())
+ .replace(/^[\s\S]*?<\/h1>/,'')
+ .replace(/<img /g,'<img loading="lazy" ')
+ .replace(/<table>/g,'<div class="table-scroll"><table>').replace(/<\/table>/g,'</table></div>')
+---
+<!doctype html>
+<html lang="en"><head><Appearance/><meta charset="utf-8"/><meta name="viewport" content="width=device-width"/><title>{title} · QLab Scripts</title></head>
+<body class="guide" id="top">
+<Contents title={title}/>
+<header class="wrap bar"><Logo/><nav><a href={base+'docs/Contents/'}>Guides</a><a href={base+'docs/Scripts/'}>Scripts</a><a href={base+'#apps'}>Apps</a></nav><div class="prefs"><Theme/></div></header>
+<main class="doc">
+<div class="mast"><div class="reading">
+<a href={base+(script?'docs/Scripts/':'docs/Contents/')}><ArrowLeft size={16}/> {script?'Script library':'All guides'}</a>
+<h1>{title}</h1>
+{stage>=0&&<div class="trail">{steps.map((step,i)=><a href={base+'docs/'+step.slug+'/'} aria-current={stage===i?'step':undefined}>{i+1}. {step.en}</a>)}</div>}
+{script&&<div class="line"><a class="category" href={base+"?category="+encodeURIComponent(script.category)+"#scripts"}>{script.category}</a>{script.links.map(l=><a class="badge" href={l.url}>QLab {l.version} {l.release?'· v'+l.release:''} ↗</a>)}</div>}
+</div></div>
+<div class="reading prose">
+{script && script.slug!==guide && <p class="practice">{script.links[0].desc} See the shared guide for <a href={base+'docs/'+guide+'/'}>{doc.frontmatter.title}</a>.</p>}
+<Fragment set:html={html}/>
+{script&&<><Media script={script} lang="en"/><details><summary>Source files and requirements</summary>
+{script.links.map(l=><section><h3><a href={l.url}>QLab {l.version} · {l.release||'Source'} ↗</a></h3>
+{l.permissions&&<p><strong>Permissions</strong> · {l.permissions}</p>}
+{l.dependencies&&<p><strong>Dependencies</strong> · {l.dependencies}</p>}</section>)}</details></>}
+{stage>=0&&<a class="lesson-next" href={base+'docs/'+(steps[stage+1]?.slug||'Recalls')+'/'}>Next · {steps[stage+1]?.en||'Customize a Recall'} →</a>}
+</div>
+<footer class="reading"><a href={base+'docs/Scripts/'}>← Script library</a><a href="#top">↑ Top</a></footer>
+</main>
+</body></html>
